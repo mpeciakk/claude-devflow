@@ -109,8 +109,11 @@ While writing:
 - Between two options of equal size, take the one correct at the edges (empty,
   zero, last item, rounding, time zones).
 - Code you move or merge keeps its validation and error handling.
-- Comment only the why the code can't show, in one line. A shortcut with a
-  known limit gets `shortcut: <limit>, <when to upgrade>`.
+- No comments in code — none, not even a one-line why, no docstrings. Make
+  the code say it: a named constant instead of a magic value, a function named
+  after its job, a test that pins the behaviour. What code truly can't say (an
+  upstream workaround, a shortcut's limit and when to upgrade) goes in the
+  commit message.
 - Never cut: validation at trust boundaries, error handling that prevents data
   loss, security, accessibility, anything I asked for.
 - Every changed line traces to the request: leave unrelated code, comments

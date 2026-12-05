@@ -75,8 +75,8 @@ Untracked artifacts from these runs are fine; changes to tracked files are not.
   for tests of impossible cases or of what another test already pins.
 - **Quality and safety.** Separation of concerns, error handling, security and
   data handling, migrations and deploy order if a contract or schema changed.
-  Comments that record history or argue with a reviewer instead of explaining
-  the code.
+  Any comment the change adds to code is a finding: the rule is none, the
+  names and structure must carry it.
 - **Load.** Find the expected load in the repo (README, deploy config): one
   person running a script, or many users and processes at once. Judge against
   it: check-then-write races, the same work done by every process, state that
@@ -86,8 +86,8 @@ Untracked artifacts from these runs are fine; changes to tracked files are not.
   the path); the standard library or platform already does it, or a new
   dependency for a few lines; an abstraction with one implementation, config
   nobody sets; near-copies that must change together; one function doing
-  unrelated jobs (split by job, never by line count). A comment
-  `shortcut: <limit>, <when to upgrade>` is a decision, not a finding, unless
+  unrelated jobs (split by job, never by line count). A shortcut
+  whose limit the commit message names is a decision, not a finding, unless
   the expected load already crosses the limit.
 
 ## Calibration

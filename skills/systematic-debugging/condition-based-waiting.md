@@ -56,10 +56,11 @@ async function waitFor<T>(
 ## When a fixed delay is right
 
 Only for timing you cannot fake — a real process or tool on the wall clock —
-after waiting for the triggering condition, for a known duration, with a
-comment saying why:
+after waiting for the triggering condition, for a known duration, named after
+what it waits for:
 
 ```typescript
 await waitFor(() => events.find(e => e.type === 'TOOL_STARTED'), 'tool start');
-await new Promise(r => setTimeout(r, 200)); // the tool ticks every 100 ms; 2 ticks give partial output
+const TWO_TOOL_TICKS_MS = 200;
+await new Promise(r => setTimeout(r, TWO_TOOL_TICKS_MS));
 ```
