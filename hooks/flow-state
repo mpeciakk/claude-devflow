@@ -40,8 +40,6 @@ import sys
 FIELDS = ("task", "stage", "spec", "plan", "worktree", "branch", "base")
 STAGES = ("triage", "plan", "isolate", "implement", "inline", "finish")
 LIVE_KEYS = ("worktree", "plan", "spec", "tasks")
-# The status line and flow-context match on these, so an unknown status would
-# read as "no progress"; `complete` is the older skill wording, kept as an alias.
 TASK_STATUSES = ("started", "done", "blocked")
 TASK_ALIASES = {"complete": "done"}
 
@@ -56,9 +54,6 @@ def git(cwd, *args):
     return result.stdout.strip() if result.returncode == 0 else None
 
 
-# Literal values a caller can pass instead of a command substitution — the
-# worktree guard refuses commands it cannot resolve statically — mapped to the
-# git query that answers them from the effective cwd.
 LITERALS = {
     ("worktree", "."): ("rev-parse", "--show-toplevel"),
     ("branch", "."): ("branch", "--show-current"),
@@ -78,18 +73,6 @@ def resolve_literal(cwd, key, value):
 
 
 def repo_root(cwd):
-    """The project's main working tree, or None if there is none.
-
-    One `git rev-parse` in the common case. `--show-toplevel` fails in a bare
-    repository, which is how bare repos get refused — there is no working tree
-    to run a pipeline in, and deriving a root from the git dir would put run
-    state outside the project (that is what `--separate-git-dir` looks like).
-
-    Inside a linked worktree the differing git-dir tells us to look up the main
-    worktree, so every worktree of a repo — including one created outside it —
-    shares one state file. `git worktree list` can name the git dir instead of a
-    working tree in edge cases, hence the sanity check on its answer.
-    """
     out = git(cwd, "rev-parse", "--git-dir", "--git-common-dir", "--show-toplevel")
     if not out:
         return None
@@ -115,7 +98,6 @@ def state_file(root):
 
 
 def load_at(root):
-    """Validated state for a root already resolved — no git call."""
     path = state_file(root)
     if not os.path.exists(path):
         return None
@@ -126,8 +108,6 @@ def load_at(root):
         return None
     if not isinstance(state, dict):
         return None
-    # A field of the wrong type means this is not the contract the hooks
-    # enforce against; treating it as absent beats guessing what it meant.
     for key in ("stage", "worktree", "branch", "task"):
         if key in state and not isinstance(state[key], str):
             return None
@@ -150,14 +130,11 @@ def state_path(cwd, create=False):
 
 
 def load(cwd):
-    """The run state, or None when there is none or it is unusable."""
     root = repo_root(cwd)
     return load_at(root) if root else None
 
 
 def unreadable(cwd):
-    """True when a state file exists but cannot be used — the one case where
-    silence would be dangerous, since enforcement stops without a word."""
     path = state_path(cwd)
     return bool(path) and os.path.exists(path) and load(cwd) is None
 
@@ -166,8 +143,6 @@ def save(cwd, state):
     path = state_path(cwd, create=True)
     if path is None:
         die("not a git repository, or a bare one — run state needs a working tree")
-    # Atomic: an interrupted write would leave junk that silently voids every
-    # guard, and nothing would report that enforcement had stopped.
     tmp = path + ".tmp"
     try:
         with open(tmp, "w") as fh:
@@ -180,11 +155,6 @@ def save(cwd, state):
 
 
 def lock(cwd, create):
-    """Exclusive lock on the run directory, held until the process exits.
-
-    Writers load, modify and save; two unlocked writers each save their own
-    copy and one update is lost. Readers need no lock: save() replaces atomically.
-    """
     path = state_path(cwd, create=create)
     if path is None or not os.path.isdir(os.path.dirname(path)):
         return None
@@ -202,11 +172,6 @@ def die(message):
 
 
 def check_order(state, touched, previous_stage):
-    """Guard the orderings that matter, for the keys this call touched.
-
-    Scoped to `touched` so an odd state can still record unrelated fields
-    instead of wedging on a complaint about something nobody mentioned.
-    """
     if "stage" not in touched:
         return
     stage = state.get("stage")
@@ -243,8 +208,6 @@ def main(argv):
         return
 
     if command == "clear":
-        # Before the no-state check: every deny message advertises clear, so it
-        # has to work on a corrupt or already-cleared run too.
         path = state_path(cwd)
         if path and os.path.exists(path):
             os.remove(path)
@@ -322,7 +285,6 @@ def main(argv):
                 f"{', '.join(TASK_STATUSES)}")
         entry = {"n": args[0], "status": status}
         if len(args) > 2:
-            # `base=HEAD` / `fixbase=HEAD` are stored as the SHA they mean now.
             entry["note"] = re.sub(
                 r"(?<!\w)((?:fix)?base)=HEAD(?!\w)",
                 lambda m: f"{m.group(1)}={resolve_literal(cwd, 'base', 'HEAD')}",
@@ -332,7 +294,6 @@ def main(argv):
         existing = existing if isinstance(existing, list) else []
         tasks = [t for t in existing if isinstance(t, dict) and t.get("n") != entry["n"]]
         tasks.append(entry)
-        # Numbered tasks in order, named gates (e.g. branch-review) after them.
         state["tasks"] = sorted(
             tasks,
             key=lambda t: (0, int(t["n"]), "") if str(t["n"]).isdigit() else (1, 0, str(t["n"])),

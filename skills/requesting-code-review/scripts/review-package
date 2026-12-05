@@ -1,18 +1,4 @@
 #!/usr/bin/env bash
-# Generate a review package: commit list, stat summary, and the net
-# diff with extended context, written to a file the reviewer reads in one
-# call. Using the recorded BASE (not HEAD~1) keeps multi-commit work intact.
-#
-# Usage: review-package BASE HEAD
-#        review-package BASE --worktree
-# --worktree covers BASE to the working tree, uncommitted and untracked files
-# included — inline work that is not (all) committed yet.
-# Output: <main-checkout>/.flow/run/review-<base7>..<head7>.diff
-# (named per range, so a re-review after fixes gets a distinct fresh file).
-# Beside the run state in the main checkout, where run/ is ignored: a file
-# written into a linked worktree would leave that tree dirty. No output-path
-# argument: the script is allow-listed without a prompt, so one would let it
-# overwrite any file.
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
@@ -30,8 +16,6 @@ fi
 
 git rev-parse --verify --quiet "$base" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
 git rev-parse --verify --quiet "$head" >/dev/null || { echo "bad HEAD: $head" >&2; exit 2; }
-# HEAD on another line of history (wrong branch, wrong BASE) would make the
-# diff undo BASE's own commits and read as a change.
 git merge-base --is-ancestor "$base" "$head" || {
   echo "BASE $base is not an ancestor of $head — wrong branch or wrong BASE." >&2
   exit 3
@@ -48,11 +32,8 @@ mkdir -p "$dir"
 [ -e "$dir/.gitignore" ] || printf '*\n' > "$dir/.gitignore"
 out="$dir/review-$(git rev-parse --short "$base")..$label.diff"
 
-# From the root: run in a subdirectory, ls-files would list only its files.
 cd "$(git rev-parse --show-toplevel)"
 
-# Listed before the package file exists, so it never lists itself. NUL-separated:
-# the text form quotes non-ASCII names, which then match no file.
 untracked=()
 [ "$worktree" -eq 1 ] && mapfile -d '' -t untracked < <(git ls-files -z --others --exclude-standard | grep -zv '/$')
 
@@ -74,7 +55,6 @@ untracked=()
   if [ "$worktree" -eq 1 ]; then
     git diff -U10 "$base"
     for f in "${untracked[@]}"; do
-      # rc 1 = differs; git also returns 1 on unreadable paths, hence the filter above
       git diff --no-index -U10 /dev/null "$f" || [ $? -eq 1 ]
     done
   else
@@ -82,15 +62,8 @@ untracked=()
   fi
 } > "$out"
 
-# stdout is the package path and nothing else, so `pkg=$(review-package ...)`
-# is safe; the size note goes to stderr.
 commits=$(git rev-list --count "${base}..${head}")
 
-# An empty range is never reviewable: either the commits landed in another
-# working tree (a resumed run whose session cwd is the main checkout is the
-# usual cause), the work is still uncommitted (use --worktree), or the wrong
-# base was passed. Failing loudly beats handing a reviewer an empty diff,
-# which reads as "nothing wrong".
 empty=0
 if [ "$worktree" -eq 1 ]; then
   [ "$commits" -eq 0 ] && git diff --quiet "$base" && [ ${#untracked[@]} -eq 0 ] && empty=1

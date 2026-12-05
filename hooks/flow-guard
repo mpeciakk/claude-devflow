@@ -1,34 +1,4 @@
 #!/usr/bin/env python3
-"""PreToolUse guard for the development-workflow pipeline.
-
-Enforces three things:
-
-  1. **One workspace per run.** A new `EnterWorktree`, `worktree add`, and an
-     `Agent` dispatched with `isolation: "worktree"` or `"remote"` are denied once a worktree
-     is recorded; re-entering the recorded one by `path` is allowed. A second
-     workspace is how a run loses track of where its work went.
-
-  2. **The controller does not poll for a dispatched subagent.** A short-interval
-     `ScheduleWakeup` naming a dispatched role (`DISPATCHED_ROLES`, `task N review`) is denied: the
-     harness already re-invokes the session with a `<task-notification>` when
-     that work finishes, and each wakeup re-reads the whole context. This one
-     runs with or without run state.
-
-  3. **Nobody edits the run state by hand.** Edit/Write on `.flow/run/` is
-     denied while a run has a workspace; `flow-state` is the way to change it.
-
-The session writes the code: subagents being read-only is the skill's rule
-(executing-plans), not this guard's.
-
-Commit location is NOT enforced here: deciding which tree a `git commit` targets
-means parsing arbitrary shell, which produced eleven bypasses and false denials
-on documentation. Instead the run's location travels with every subagent
-(hooks/flow-context), and `review-package` refuses an empty commit range so a
-misplaced commit surfaces at review.
-
-Fails open by design — malformed state, an unreadable file, any exception: allow.
-"""
-
 import json
 import os
 import re
@@ -41,17 +11,11 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 WORKSPACE_TOOLS = {"EnterWorktree", "Agent", "Bash"}
 STOOD_DOWN = {"inline", "finish"}
-# Words that name dispatched work. Naming one in a short wakeup is polling for
-# work the harness reports by itself.
 DISPATCHED_ROLES = ("branch-reviewer", "fixer", "red-team", "redteam",
                     "subagent", "docs-researcher", "branch review", "task review")
 COMPLETION_WORDS = ("finish", "done", "complete", "report", "verdict", "result",
                     "returned", "came back", "skończy", "zakończy", "gotow")
-# Standalone word only: hyphenated compounds ("agents-sdk", "agent-ops",
-# "multi-agent") are project and topic names, not a dispatch being waited on.
 AGENT_WORD = re.compile(r"(?<![\w-])agents?(?![\w-])", re.IGNORECASE)
-# The tool's own sanctioned use while dispatched work runs: a rare fallback
-# heartbeat in case the work hangs and never notifies. Below this, it is polling.
 FALLBACK_FLOOR_S = 1200
 
 
@@ -71,7 +35,6 @@ def deny(reason):
 
 
 def flow_state():
-    """The one authority on where run state lives — shared with flow-context."""
     return types.SimpleNamespace(**runpy.run_path(os.path.join(HERE, "flow-state")))
 
 
@@ -96,27 +59,19 @@ def check_run_state(root, task, target):
 
 
 def worktree_add_dir(command):
-    """The directory a real `git … worktree add` runs in (its `-C` path, else
-    "."), or None for a mention of one.
-
-    Tokenising respects quotes, so `echo "run git worktree add"` is one token
-    and reads as prose, while `git worktree add x` reads as three. A command
-    hidden inside `bash -c '…'` is invisible here — same class of limit as the
-    removed commit check, and acceptable for a tripwire.
-    """
     try:
         tokens = shlex.split(command)
     except ValueError:
         tokens = command.split()
     if "--help" in tokens or "-h" in tokens:
-        return None  # reading the docs creates nothing
+        return None
     for i, token in enumerate(tokens[:-2]):
         if os.path.basename(token) != "git":
             continue
         rest = tokens[i + 1:]
         j, where = 0, "."
         while j < len(rest) - 1 and rest[j].startswith("-"):
-            if rest[j] == "-C":  # git chains repeated -C paths
+            if rest[j] == "-C":
                 where = os.path.join(where, os.path.expanduser(rest[j + 1]))
             j += 2 if rest[j] in ("-C", "-c") else 1
         if rest[j:j + 2] == ["worktree", "add"]:
@@ -125,25 +80,21 @@ def worktree_add_dir(command):
 
 
 def polls_for_agent(text):
-    """True when the wakeup is about work a dispatched subagent is doing."""
     low = text.lower()
     if any(role in low for role in DISPATCHED_ROLES) or re.search(r"\btask\s*\d+\s+review", low):
         return True
-    # "agent" alone is too common (a project *about* agents); pair it with a
-    # word about the work being over.
     return bool(AGENT_WORD.search(low)) and any(w in low for w in COMPLETION_WORDS)
 
 
 def check_wakeup(payload):
-    """Deny a short wakeup scheduled to check on a dispatched subagent."""
     tool_input = payload.get("tool_input") or {}
     if tool_input.get("stop"):
-        allow()  # ending a loop is always fine
+        allow()
     delay = tool_input.get("delaySeconds")
     if not isinstance(delay, (int, float)) or isinstance(delay, bool):
-        allow()  # nothing to judge
+        allow()
     if delay >= FALLBACK_FLOOR_S:
-        allow()  # the sanctioned fallback heartbeat, not polling
+        allow()
     text = " ".join(str(tool_input.get(key) or "") for key in ("reason", "prompt"))
     if not polls_for_agent(text):
         allow()
@@ -166,11 +117,11 @@ def check_workspace(payload, cwd, module, root, worktree, task):
     if tool == "EnterWorktree":
         path = tool_input.get("path")
         if isinstance(path, str) and path and os.path.realpath(path) == os.path.realpath(worktree):
-            allow()  # re-entering the recorded workspace: the way back in
+            allow()
     elif tool == "Agent":
         if tool_input.get("isolation") not in ("worktree", "remote"):
             allow()
-    else:  # Bash
+    else:
         command = tool_input.get("command")
         if not isinstance(command, str) or "worktree" not in command:
             allow()
@@ -178,8 +129,8 @@ def check_workspace(payload, cwd, module, root, worktree, task):
         if where is None:
             allow()
         other = module.repo_root(os.path.join(cwd, where))
-        if other and other != root:  # unresolved (a $VAR the shell expands later) stays denied
-            allow()  # a worktree of another repository, not this run's
+        if other and other != root:
+            allow()
     deny(
         f"This run already has a workspace: {worktree}. A second one is how a run "
         "loses track of where its work went — an isolated agent's commits never "
@@ -199,8 +150,6 @@ def main():
 
     tool = payload.get("tool_name")
     if tool == "ScheduleWakeup":
-        # Judged without run state: the polling starts at the plan stage,
-        # before a worktree exists.
         check_wakeup(payload)
         allow()
 
@@ -210,15 +159,13 @@ def main():
     root = module.repo_root(cwd)
     state = module.load_at(root) if root else None
     if not state and target:
-        # A session whose cwd sits outside the repository (multi-root workspace,
-        # --add-dir, launched from a parent) still edits files inside it.
         root = module.repo_root(os.path.dirname(target))
         state = module.load_at(root) if root else None
     if not state:
         allow()
     worktree = state.get("worktree")
     if not worktree:
-        allow()  # no workspace recorded yet — nothing to enforce against
+        allow()
     if state.get("stage") in STOOD_DOWN:
         allow()
 
@@ -238,5 +185,5 @@ if __name__ == "__main__":
         main()
     except SystemExit:
         raise
-    except Exception:  # a guard that crashes must not break the tool call
+    except Exception:
         allow()

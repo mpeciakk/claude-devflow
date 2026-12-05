@@ -1,19 +1,4 @@
 #!/usr/bin/env python3
-"""Carry the run's context to the places that lose it.
-
-  **SubagentStart** — a subagent inherits a working directory but no reason.
-  The run's location and the read-only rule arrive with it instead of
-  depending on the dispatch prompt having spelled them out.
-
-  **SessionStart** — including after compaction. The state file exists because
-  conversation memory does not survive compaction; re-injecting it here closes
-  that loop rather than trusting the agent to consult a file whose instructions
-  were themselves compacted away.
-
-Silent when there is no run. State resolution comes from flow-state, the one
-authority on where the file lives.
-"""
-
 import json
 import os
 import runpy
@@ -23,7 +8,6 @@ FLOW_STATE = os.path.join(os.path.dirname(os.path.realpath(__file__)), "flow-sta
 
 
 def load_state(cwd):
-    # run_path, not import: an import would drop a __pycache__ beside it in the dotfiles repo
     return runpy.run_path(FLOW_STATE)["load"](cwd)
 
 
@@ -34,7 +18,6 @@ def emit(event, context):
 
 
 def subagent_context(state):
-    """Where the run lives. Every subagent is read-only: the session writes."""
     worktree = state.get("worktree")
     if not worktree:
         return None
@@ -101,4 +84,4 @@ if __name__ == "__main__":
     try:
         main()
     except Exception:
-        pass  # context injection is a convenience; never fail a session over it
+        pass

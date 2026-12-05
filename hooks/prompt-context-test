@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Regression net for the prompt-context hook. Runs the real script against
-# synthetic payloads; the hostname comes from PROMPT_CONTEXT_HOSTNAME, so the
-# suite does not depend on the machine it runs on.
-#
-# Usage: prompt-context-test        (exit 0 = all green)
 set -u
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -17,14 +12,14 @@ command -v python3 >/dev/null || { echo "MISSING DEPENDENCY: python3" >&2; exit 
 report() { if [ "$1" = ok ]; then printf 'PASS  %-58s %s\n' "$2" "${3:-}"; pass=$((pass+1))
   else printf 'FAIL  %-58s %s\n' "$2" "${3:-}"; fail=$((fail+1)); fi; }
 
-context_of() { # hostname event
+context_of() {
   printf '{"hook_event_name":"%s","prompt":"x"}' "$2" | PROMPT_CONTEXT_HOSTNAME="$1" "$HOOK" | python3 -c '
 import json, sys
 try: print(json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"])
 except Exception: print("")'
 }
 
-event_of() { # event
+event_of() {
   printf '{"hook_event_name":"%s","prompt":"x"}' "$1" | PROMPT_CONTEXT_HOSTNAME=pc "$HOOK" | python3 -c '
 import json, sys
 try: print(json.load(sys.stdin)["hookSpecificOutput"]["hookEventName"])
@@ -68,7 +63,7 @@ out=$(printf '' | "$HOOK"; echo "rc=$?")
 case "$out" in "rc=0") report ok "empty stdin exits 0 and emits nothing";; *) report no "empty stdin mishandled" "$out";; esac
 
 echo "=== the hook is wired into settings.json ==="
-wired() { # event matcher_substring command_substring
+wired() {
   python3 -c '
 import json, sys
 cfg = json.load(open(sys.argv[1]))

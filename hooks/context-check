@@ -1,24 +1,11 @@
 #!/usr/bin/env python3
-"""PostToolUse on `flow-state task N done`: ask for /clear when context is large.
-
-The model cannot see its own token count; the transcript can. After each task a
-run records, this reads the last main-thread `usage` from `transcript_path` and,
-above THRESHOLD, tells the session to stop and ask the user for `/clear` +
-"kontynuuj" — the ledger resumes the run, and `/clear` costs nothing where a
-compaction is itself a large request.
-
-Silent below the threshold. Fails open: any error, no output.
-"""
-
 import json
 import os
 import re
 import sys
 
 THRESHOLD = 300_000
-# The last usage record sits near the end; a tail this size holds many turns.
 TAIL_BYTES = 2 * 1024 * 1024
-# Numbered plan tasks only: a review round is not a safe point to /clear.
 TASK_DONE = re.compile(r"flow-state\b.*\btask\s+\d+\s+(done|complete)\b", re.IGNORECASE)
 
 
@@ -31,7 +18,7 @@ def last_context_tokens(path):
         try:
             record = json.loads(raw)
         except ValueError:
-            continue  # the first line of the tail may be cut
+            continue
         if not isinstance(record, dict) or record.get("isSidechain"):
             continue
         message = record.get("message")
@@ -64,4 +51,4 @@ if __name__ == "__main__":
     try:
         main()
     except Exception:
-        pass  # a context hint is a convenience; never fail a tool call over it
+        pass

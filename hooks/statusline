@@ -1,21 +1,4 @@
 #!/usr/bin/env python3
-"""Status line: where you are, what you are talking to, and what the run is doing.
-
-Written in python3 because the hooks already require it: a status line on a
-runtime that goes missing renders an empty bar, with no error.
-
-Renders one line normally, two while a pipeline run is open:
-
-    ~/projects/nixfiles  main*   Opus 5 · xhigh   ctx 412K   5h 40% →16:20  7d 12%   +156/-23
-    flow  json-export · implement · 2/4 tasks · feat/json-export
-
-Input schema is the documented statusLine payload (model, workspace, cost,
-context_window, effort, rate_limits). Every field is optional here: a missing one drops its
-segment instead of breaking the bar. Claude Code debounces renders at 300ms and
-cancels a render still running when the next one arrives, so this stays cheap —
-one git call for branch and dirt, one for the run state (two in a linked worktree).
-"""
-
 import json
 import os
 import re
@@ -61,7 +44,6 @@ def short_path(current, project):
 
 
 def git_segment(cwd):
-    """branch plus a marker when the tree is dirty, in one call."""
     out = git(cwd, "status", "--porcelain=v2", "--branch")
     if out is None:
         return None
@@ -94,7 +76,6 @@ def context_segment(payload):
 
 
 def limits_segment(payload):
-    """5-hour and 7-day subscription usage; either window may be missing."""
     limits = payload.get("rate_limits") or {}
     bits = []
     for key, label in (("five_hour", "5h"), ("seven_day", "7d")):
@@ -109,7 +90,7 @@ def limits_segment(payload):
             try:
                 bit += f" {DIM}→{datetime.fromtimestamp(resets):%H:%M}{RESET}"
             except (OverflowError, OSError, ValueError):
-                pass  # an unusable reset time drops only the suffix
+                pass
         bits.append(bit)
     return "  ".join(bits) or None
 
@@ -135,7 +116,6 @@ PLAN_TASK = re.compile(r"^#+\s*Task\s+(\d+)", re.M)
 
 
 def plan_total(path):
-    """How many tasks the approved plan holds, or None if it cannot be read."""
     if not path:
         return None
     try:
@@ -152,10 +132,6 @@ def flow_line(state):
     stage = state.get("stage")
     bits = [f"{CYAN}{state.get('task') or 'run'}{RESET}", stage or "?"]
     tasks = [t for t in (state.get("tasks") or []) if isinstance(t, dict)]
-    # The ledger gains an entry the moment a task starts, so its length is
-    # "tasks touched so far", never the run's size — only the plan knows that.
-    # Task 0 is the test baseline and named entries are gates; neither is a
-    # task of the plan, so neither belongs in this ratio.
     numbered = [t for t in tasks if str(t.get("n")).isdigit() and int(t["n"]) >= 1]
     total = plan_total(state.get("plan")) or len(numbered)
     if total:

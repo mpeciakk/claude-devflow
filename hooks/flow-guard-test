@@ -1,24 +1,4 @@
 #!/usr/bin/env bash
-# Regression net for the flow-* hooks. Runs the real hooks against synthetic
-# PreToolUse / SubagentStart / SessionStart payloads in throwaway repos.
-#
-# Lives beside the hooks on purpose: an enforcement layer whose tests sit in
-# /tmp has no regression net at all.
-#
-# Two lessons are built into this file, both learned the hard way:
-#
-#   Fixtures are VERIFIED before any assertion runs. An earlier version passed
-#   34/34 while `git commit` was silently failing (global commit signing, no
-#   agent), so "$WT" was an empty directory and every worktree assertion proved
-#   nothing.
-#
-#   All JSON goes through python3, which the hooks themselves require. A
-#   previous version built payloads with `jq`; on a machine where jq was absent
-#   it sent empty payloads and reported 29 failures that looked exactly like a
-#   real regression. A suite that cannot tell "the system is broken" from "my
-#   own tooling is broken" is worse than no suite.
-#
-# Usage: flow-guard-test        (exit 0 = all green)
 set -u
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -26,7 +6,6 @@ GUARD=$HERE/flow-guard
 STATE=$HERE/flow-state
 CONTEXT=$HERE/flow-context
 SETTINGS=$(cd "$HERE/.." && pwd)/settings.json
-# Own directory per run: a fixed path let two concurrent runs delete each other's fixtures.
 ROOT=$(mktemp -d "${TMPDIR:-/tmp}/flow-hooks-test.XXXXXX") || { echo "cannot create fixture dir" >&2; exit 1; }
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 pass=0; fail=0
@@ -40,8 +19,7 @@ report() { if [ "$1" = ok ]; then printf 'PASS  %-60s %s\n' "$2" "${3:-}"; pass=
   else printf 'FAIL  %-60s %s\n' "$2" "${3:-}"; fail=$((fail+1)); fi; }
 fixture_fail() { printf 'FIXTURE FAILED: %s\n' "$1" >&2; exit 1; }
 
-# ---------------------------------------------------------------- payloads
-edit_payload() { # cwd file [agent_id] [agent_type] [tool]
+edit_payload() {
   python3 -c '
 import json, sys
 cwd, f, aid, at, tool = sys.argv[1:6]
@@ -51,13 +29,13 @@ if aid: p["agent_id"] = aid
 if at: p["agent_type"] = at
 print(json.dumps(p))' "$1" "$2" "${3:-}" "${4:-}" "${5:-Edit}"
 }
-bash_payload() { # cwd command
+bash_payload() {
   python3 -c '
 import json, sys
 print(json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash",
                   "cwd": sys.argv[1], "tool_input": {"command": sys.argv[2]}}))' "$1" "$2"
 }
-enter_payload() { # cwd [path]  (no path = creating a new worktree by name)
+enter_payload() {
   python3 -c '
 import json, sys
 cwd, path = sys.argv[1], sys.argv[2]
@@ -65,7 +43,7 @@ ti = {"path": path} if path else {"name": "feat"}
 print(json.dumps({"hook_event_name": "PreToolUse", "tool_name": "EnterWorktree",
                   "cwd": cwd, "tool_input": ti}))' "$1" "${2:-}"
 }
-agent_payload() { # cwd [isolation]
+agent_payload() {
   python3 -c '
 import json, sys
 cwd, iso = sys.argv[1], sys.argv[2]
@@ -74,7 +52,7 @@ if iso: ti["isolation"] = iso
 print(json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Agent",
                   "cwd": cwd, "tool_input": ti}))' "$1" "${2:-}"
 }
-wakeup_payload() { # cwd delaySeconds reason [prompt] | delay "stop" = a stop call
+wakeup_payload() {
   python3 -c '
 import json, sys
 cwd, delay, reason, prompt = sys.argv[1:5]
@@ -85,14 +63,14 @@ if prompt: ti["prompt"] = prompt
 print(json.dumps({"hook_event_name": "PreToolUse", "tool_name": "ScheduleWakeup",
                   "cwd": cwd, "tool_input": ti}))' "$1" "$2" "${3:-}" "${4:-}"
 }
-event_payload() { # cwd event
+event_payload() {
   python3 -c '
 import json, sys
 print(json.dumps({"hook_event_name": sys.argv[2], "cwd": sys.argv[1],
                   "agent_id": "a1", "agent_type": "general-purpose"}))' "$1" "$2"
 }
 
-decide() { # payload -> allow | deny | malformed
+decide() {
   local out; out=$(printf '%s' "$1" | "$GUARD" 2>/dev/null)
   if [ -z "$out" ]; then echo allow; else
     printf '%s' "$out" | python3 -c '
@@ -109,7 +87,7 @@ import json, sys
 try: print(json.load(sys.stdin)["hookSpecificOutput"]["permissionDecisionReason"])
 except Exception: print("")'; }
 
-context_of() { # payload -> injected context text ("" when silent)
+context_of() {
   printf '%s' "$1" | "$CONTEXT" 2>/dev/null | python3 -c '
 import json, sys
 s = sys.stdin.read().strip()
@@ -119,7 +97,7 @@ else:
     except Exception: print("")'
 }
 
-wired() { # event matcher_substring command_substring
+wired() {
   python3 -c '
 import json, sys
 cfg = json.load(open(sys.argv[1]))
@@ -130,7 +108,7 @@ for entry in cfg.get("hooks", {}).get(event, []):
         if command in (hook.get("command") or ""): sys.exit(0)
 sys.exit(1)' "$SETTINGS" "$1" "$2" "$3"
 }
-setting() { # python expression over `cfg` -> exit 0 when truthy
+setting() {
   python3 -c '
 import json, sys
 cfg = json.load(open(sys.argv[1]))
@@ -142,7 +120,6 @@ mkrepo() { mkdir -p "$1" && git -C "$1" init -q -b main \
     && echo hello > "$1/app.py" && git -C "$1" add -A \
     && git -C "$1" commit -q --no-gpg-sign -m init; }
 
-# ------------------------------------------------------------------ fixtures
 REPO=$ROOT/repo; WT=$REPO/.claude/worktrees/feat; EXT=$ROOT/external-wt
 mkrepo "$REPO" || fixture_fail "could not build $REPO (commit failed?)"
 git -C "$REPO" worktree add -q "$WT" -b feat/x || fixture_fail "worktree add"
@@ -154,7 +131,6 @@ mkdir -p "$REPO/.flow/plans" "$REPO/src/.flow/run" "$ROOT/outside"
 echo "# spec" > "$WT/spec.md"
 report ok "fixtures verified (repo + linked + external worktree + a commit)"
 
-# Payload construction must work before any assertion means anything.
 probe=$(edit_payload "$REPO" "$REPO/app.py")
 case "$probe" in *'"tool_name": "Edit"'*) : ;; *) fixture_fail "payload builder produced: $probe";; esac
 report ok "payload builder works (no jq dependency)"
@@ -292,14 +268,12 @@ for n in 1 2 3 4 5 6 7 8; do "$STATE" --cwd "$ORD" task "$n" started >/dev/null 
 
 echo "=== cost and process hygiene ==="
 SHIM=$ROOT/shim; mkdir -p "$SHIM"
-# resolved before PATH changes: NixOS has no /usr/bin/git, and command -v inside the shim finds the shim
 printf '#!/bin/sh\necho "$@" >> %s/git.log\nexec %s "$@"\n' "$ROOT" "$(command -v git)" > "$SHIM/git"
 chmod +x "$SHIM/git"; : > "$ROOT/git.log"
 PATH="$SHIM:$PATH" decide "$(edit_payload "$REPO" "$REPO/app.py")" >/dev/null
 n=$(wc -l < "$ROOT/git.log")
 [ "$n" -le 2 ] && report ok "guard uses at most 2 git calls per invocation" "$n" \
   || report no "guard git calls" "$n"
-# the count means nothing unless git really ran: a broken shim fails open with the same 2 calls
 got=$(PATH="$SHIM:$PATH" decide "$(edit_payload "$REPO" "$REPO/.flow/run/state.json" "" "" Write)")
 [ "$got" = deny ] && report ok "guard still decides through the git shim" \
   || report no "guard under the git shim" "got=$got want=deny"
@@ -328,10 +302,6 @@ case "$c" in *"re-enter it"*) report ok "SessionStart tells a resumed run to re-
   && report ok "silent with no run" || report no "context with no run"
 
 echo "=== agent definitions ==="
-# A typo here makes Claude Code refuse to launch the agent, mid-run. The
-# validator is written to a file so it can be run twice: once on the real
-# definitions, once on a deliberately broken one — a checker nobody checked is
-# not a checker.
 cat > "$ROOT/validate-agents.py" <<'PY'
 import os, re, sys
 READ_ONLY = {"branch-reviewer","plan-red-team"}
@@ -366,7 +336,6 @@ python3 "$ROOT/validate-agents.py" "$(cd "$HERE/.." && pwd)/agents" \
   && report ok "agent definitions parse; read-only roles withhold Edit" \
   || report no "agent definitions"
 
-# Prove the validator has teeth: a reviewer that can edit must fail it.
 BAD=$ROOT/bad-agents; mkdir -p "$BAD"
 printf -- '---\nname: branch-reviewer\ndescription: broken on purpose\nmodel: sonnet\n---\nbody\n' \
   > "$BAD/branch-reviewer.md"
@@ -394,7 +363,6 @@ check "short wakeup naming red-team is denied" deny \
   "$(wakeup_payload "$REPO" 120 "Waiting on plan-red-team subagent to finish its pre-mortem")"
 check "a bare 'agent' plus a completion word is denied" deny \
   "$(wakeup_payload "$REPO" 90 "Waiting on the background research agent" "Check if the agent has completed")"
-# The polling starts at the plan stage, so this must not depend on run state.
 check "denied in a repo with no run state at all" deny \
   "$(wakeup_payload "$COLD" 300 "Waiting on the Task 2 reviewer verdict")"
 check "the sanctioned fallback heartbeat is allowed" allow \
@@ -596,7 +564,6 @@ printf '%s' "$line" | grep -qE '→[0-9]{2}:[0-9]{2}' \
 
 
 
-# ------------------------------------------------- review-package --worktree
 SCR=$SK/requesting-code-review/scripts
 RP=$ROOT/rp; mkrepo "$RP" || fixture_fail "could not build $RP"
 printf '*.diff\n' > "$RP/.gitignore"
@@ -616,7 +583,6 @@ pkg=$(cd "$RP/sub" && "$SCR/review-package" "$RB" --worktree 2>/dev/null)
 grep -q '^+polish' "$pkg" && report ok "--worktree package has a non-ASCII untracked name" || report no "non-ASCII untracked file missing" "$pkg"
 grep -q '^+fresh' "$pkg" && grep -q '^+inner' "$pkg" \
   && report ok "--worktree from a subdirectory covers the whole repo" || report no "subdirectory run misses files" "$pkg"
-# allow-listed without a prompt, so a caller-chosen output path would overwrite any file
 (cd "$RP/sub" && "$SCR/review-package" "$RB" --worktree "$ROOT/outside/victim" >/dev/null 2>&1); rc=$?
 [ "$rc" -eq 2 ] && [ ! -e "$ROOT/outside/victim" ] \
   && report ok "an output path argument is refused" || report no "output path accepted" "rc=$rc"
@@ -633,7 +599,6 @@ H=$(git -C "$RP" rev-parse HEAD)
 [ "$rc" -eq 4 ] && report ok "--worktree: an untracked nested repo alone still exits 4" || report no "nested repo hides an empty package" "rc=$rc"
 rm -rf "$RP/nested"
 
-# ------------------------------------- review-package from a linked worktree
 RPW=$ROOT/rp-wt
 git -C "$RP" worktree add -q "$RPW" -b rpwt || fixture_fail "rp worktree"
 pkg=$(cd "$RPW" && "$SCR/review-package" "$RB" HEAD 2>/dev/null)
@@ -643,10 +608,9 @@ case "$pkg" in "$RP/.flow/run/"*) report ok "package lands in the main checkout'
   && report ok "review-package leaves worktree and main checkout clean" \
   || report no "review-package dirtied a tree" "$(git -C "$RPW" status --porcelain; git -C "$RP" status --porcelain)"
 
-# ------------------------------------------------- context-check
 echo "=== context check after a task ==="
 CC=$HERE/context-check
-transcript() { # path main_thread_tokens [sidechain_tokens_after]
+transcript() {
   python3 -c '
 import json, sys
 path, main, side = sys.argv[1], int(sys.argv[2]), sys.argv[3]
@@ -657,7 +621,7 @@ with open(path, "w") as fh:
     if side: fh.write(rec(int(side), True) + "\n")
     fh.write(json.dumps({"type": "user", "message": {"content": "x"}}) + "\n")' "$1" "$2" "${3:-}"
 }
-cc_payload() { # transcript command
+cc_payload() {
   python3 -c '
 import json, sys
 print(json.dumps({"hook_event_name": "PostToolUse", "tool_name": "Bash",
