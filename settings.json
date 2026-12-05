@@ -33,7 +33,9 @@
     "anthropic-skills:google-workspace": "off",
     "anthropic-skills:import-memory": "off",
     "anthropic-skills:the-humanizer": "user-invocable-only",
-    "anthropic-skills:docs": "name-only",
+    "anthropic-skills:docs": "off",
+    "anthropic-skills:built-in-browser": "off",
+    "anthropic-skills:computer-use": "off",
     "anthropic-skills:pdf": "name-only",
     "anthropic-skills:docx": "name-only",
     "anthropic-skills:pptx": "name-only",
@@ -61,6 +63,48 @@
     },
     {
       "serverName": "claude.ai Microsoft 365"
+    },
+    {
+      "serverName": "claude.ai Slack"
+    },
+    {
+      "serverName": "claude.ai Notion"
+    },
+    {
+      "serverName": "claude.ai monday.com"
+    },
+    {
+      "serverName": "claude.ai Linear"
+    },
+    {
+      "serverName": "claude.ai Intercom"
+    },
+    {
+      "serverName": "claude.ai HubSpot"
+    },
+    {
+      "serverName": "claude.ai Figma"
+    },
+    {
+      "serverName": "claude.ai Box"
+    },
+    {
+      "serverName": "claude.ai Atlassian"
+    },
+    {
+      "serverName": "claude.ai Asana"
+    },
+    {
+      "serverName": "claude.ai Google Docs"
+    },
+    {
+      "serverName": "claude.ai Google Slides"
+    },
+    {
+      "serverName": "claude.ai Meetings"
+    },
+    {
+      "serverName": "claude.ai Claude Data"
     }
   ],
   "hooks": {
@@ -167,10 +211,8 @@
     "typescript-lsp@claude-plugins-official": true,
     "session-report@claude-plugins-official": true,
     "cloudflare@cloudflare": false,
-    "text-to-cad@earthtojake": false,
     "codex@openai-codex": true,
-    "antialgorithm@antialgorithm": true,
-    "gopls-lsp@claude-plugins-official": true
+    "antialgorithm@antialgorithm": true
   },
   "extraKnownMarketplaces": {
     "context7-marketplace": {
@@ -185,23 +227,10 @@
         "repo": "cloudflare/skills"
       }
     },
-    "earthtojake": {
-      "source": {
-        "source": "github",
-        "repo": "earthtojake/text-to-cad",
-        "ref": "latest"
-      }
-    },
     "openai-codex": {
       "source": {
         "source": "github",
         "repo": "openai/codex-plugin-cc"
-      }
-    },
-    "agricidaniel-claude-seo": {
-      "source": {
-        "source": "github",
-        "repo": "AgriciDaniel/claude-seo"
       }
     },
     "antialgorithm": {
