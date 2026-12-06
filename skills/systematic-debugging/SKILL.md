@@ -78,7 +78,18 @@ understand X" and research or ask.
 3. **Verify:** the reproduction passes, the full suite passes, and the
    original symptom is gone in the real thing.
 4. **The fix did not work:** remove it and go back to Phase 1 with what you
-   learned.
+   learned. The same error after 2 fix attempts: ask Codex for an independent
+   diagnosis, read-only (no `--write`), as a background Bash command:
+
+   ```bash
+   node "$(ls -d ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs | sort -V | tail -1)" task <<'EOF'
+   <the symptom, the red command, what each fix changed and how it failed>
+   Find the root cause. Do not edit files.
+   EOF
+   ```
+
+   Its answer is a hypothesis for Phase 3, not a fix. Codex missing, not
+   logged in or failed: say so and go back to Phase 1.
 5. **Three failed fixes: stop.** No fourth fix. Three fixes that each close
    one variant, or that each surface a new problem elsewhere, point at the
    design — shared state, coupling, a pattern that does not fit. Put that to

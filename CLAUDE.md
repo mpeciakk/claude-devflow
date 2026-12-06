@@ -19,8 +19,13 @@ Both modes:
   `requesting-code-review` for acting on feedback) load before domain skills
   whenever their trigger fits.
 - Nothing is done until you have run it and shown the output.
-- Advisor only: once per run before the plan is approved; the same error after
-  2 fix attempts; before an irreversible or outward-facing action.
+- Advisor only: once per run before the plan is approved; before an
+  irreversible or outward-facing action.
+- Codex (plugin `codex`, another model family) is a second opinion and only
+  reads: beside round 1 of every `branch-reviewer` review, and when the same
+  error returns after 2 fix attempts (skill `systematic-debugging`). Call it
+  through the commands in those skills, never through the
+  `codex:codex-rescue` agent, which writes by default.
 
 # Facts
 
