@@ -1,8 +1,9 @@
 # Default choices: the catalogue
 
 Read this when a row of the table in SKILL.md is unclear for the sentence in
-front of you, or when auditing. Each entry gives the condition, a before and
-after in English and Polish, and the reason the original reads as a default.
+front of you, or when auditing. Each entry gives the condition; most add a
+before and after in English and Polish, and the reason the original reads as
+a default.
 
 An after-version adds a detail only where it is labelled as coming from the
 source. Where the source gives nothing to put in the gap, the after-version
