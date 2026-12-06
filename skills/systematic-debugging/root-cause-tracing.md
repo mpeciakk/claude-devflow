@@ -57,11 +57,9 @@ end: no root cause found".
 Once the origin is fixed, add a check on every *other path* that can reach
 the bad state — not on every layer the value passes through.
 
-For each candidate check, ask: can something reach this point without passing
-the check above it — another caller, a mock, another platform, a refactor
-that inlines the entry point? If yes, the check earns its place. If the layer
-above guarantees the value, the check handles an impossible case (CLAUDE.md
-"Code") and only misleads the next reader.
+Keep a check only if something can reach it without passing the check above
+(another caller, a mock, another platform, a refactor that inlines the entry
+point); otherwise it handles an impossible case.
 
 Test each guard you keep: bypass the layer above and confirm this one
 catches it. A guard you cannot write a bypass test for was not reachable —

@@ -1,7 +1,6 @@
 # Writing Good Tests — traps
 
 Read when adding a mock or a test helper, or when unsure a test can fail.
-What gets a test and when: CLAUDE.md "Code".
 
 ## The test must be able to fail
 

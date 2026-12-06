@@ -1,9 +1,8 @@
 # Grill Gate
 
-A conditional completeness check that runs **after** initial clarifying questions
-and **before** you write the plan's decisions. Its job: guarantee every decision that
-shapes the design is resolved *by the user*, not silently assumed by you — but
-stay completely quiet when nothing is actually open.
+Runs after the first clarifying questions, before you write the plan's
+decisions. Every decision that shapes the design is made by the user, not
+assumed by you; when none is open, it stays silent.
 
 ## The rule
 
@@ -21,16 +20,13 @@ decision points**. An open decision point is any one of:
 
 Then branch:
 
-- **Zero open decision points → skip the grill entirely.** Ask nothing, proceed
-  straight to the plan's decisions, and don't announce the skip — silence is the correct
-  output when everything is clear. Skip only when the request pins down purpose,
-  solution shape, success criteria, and obvious edge-case behavior, such that any
-  competent implementer would build materially the same thing ("rename this env
-  var everywhere" is a skip; a change whose outcome depends on an unvoiced choice
-  is a grill, however small).
-- **One or more open decision points → grill.** A single genuine open point is
-  enough to trigger this. Sensitivity is deliberate: err toward surfacing a
-  decision rather than assuming it.
+- **None open:** the request pins down purpose, solution shape, success
+  criteria and obvious edge cases, so any competent implementer would build
+  materially the same thing ("rename this env var everywhere"). Ask nothing and
+  don't announce the skip. An outcome that depends on an unvoiced choice is
+  open, however small.
+- **One or more open → grill.** Sensitivity is deliberate: err toward
+  surfacing a decision rather than assuming it.
 
 ## The grill loop (only when triggered)
 
@@ -38,32 +34,18 @@ Ask until every open decision point is closed. Walk down each
 branch of the decision tree, resolving dependencies **first** (a decision that
 gates other decisions comes before them).
 
-- **One question at a time.** Wait for the answer before the next. Multiple
-  questions at once is bewildering.
+- **One question at a time.**
 - **Every question carries your recommended default** and one line of reasoning,
   so the user can just confirm. Word it so "tak" accepts the recommendation —
   "Bierzemy X (bo Y)?", not "X czy Z?".
-- **Facts you look up; decisions you ask.** If something is discoverable from the
-  filesystem, tools, or docs, find it yourself — never ask the user for a fact
-  you can retrieve. Only genuine *decisions* go to the user.
+- **Facts you look up; decisions you ask.**
 - **Re-scan after each answer.** An answer can open new points or close several
   at once. Continue until the scan returns zero.
-
-Do not write the plan's decisions until the scan is clean.
 
 ## Recording decisions
 
 Every resolved decision lands in the plan's Decisions section (chosen and
-rejected, one line each); it reaches the project's `decisions.md` with the
-code, after the last task (writing-plans, "The living spec"). On a provided
-spec, fold it back into that spec.
+rejected, one line each). On a provided spec, fold it back into that spec.
 
 A decision point where both branches lead to materially the same
 implementation is not open: pick one, record it the same way, and move on.
-
-## Anti-patterns
-
-- **Grilling to look thorough.** If the scan is genuinely empty, asking anyway is
-  noise. Don't manufacture questions.
-- **Silent assumption.** The failure this gate exists to prevent: picking a side
-  on a real fork without telling the user.

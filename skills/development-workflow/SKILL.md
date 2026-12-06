@@ -1,16 +1,12 @@
 ---
 name: development-workflow
-description: Use when opening a planned run for a code change that spans several domains or needs more than one sitting. Small and single-domain changes are done inline without it.
+description: Use when opening a planned run for a code change that spans several domains or needs more than one sitting.
 ---
 
 # Development Workflow
 
 The map of a planned run. Each stage has its own skill; read it when you get
 there. Run continuously between the two user gates (✋).
-
-## When a run, when inline
-
-Triage: CLAUDE.md → Workflow.
 
 ## The run
 
@@ -22,11 +18,6 @@ Triage: CLAUDE.md → Workflow.
 | 4 | Review | requesting-code-review (branch-reviewer) | `task branch-review done` | — |
 | 5 | Finish | finishing-a-development-branch | `stage=finish`, then `clear` | ✋ merge + push / PR / keep / discard |
 
-Bootstrap, once per project with no living spec: writing-specs. Not a run.
-
-Always on, any stage: CLAUDE.md "Code" for what gets a test and when,
-systematic-debugging for any bug or unexpected result, requesting-code-review
-§3 when acting on findings.
 
 ## Run state
 
@@ -40,8 +31,7 @@ The run lives in a file, not in your memory:
 ```
 
 One file per repository (`<main-checkout>/.flow/run/state.json`), shared by
-every worktree. Resuming ("kontynuuj", after `/clear` or compaction):
-executing-plans.
+every worktree.
 
 ## Rules
 
@@ -57,6 +47,4 @@ Committed: `plans/`, `specs/`, `design/`, `probes/`, `reviews/`. Ignored:
 
 ## Models
 
-The session model plans, implements and debugs. Each agent's model and effort
-live in its definition's frontmatter: `branch-reviewer` and `plan-red-team`
-run on Opus. A reviewer is at least as strong as what it reviews.
+A reviewer is at least as strong as what it reviews.

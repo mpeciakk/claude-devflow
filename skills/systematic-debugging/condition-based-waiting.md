@@ -22,13 +22,6 @@ await waitFor(() => getResult() !== undefined, 'result to be set');
 expect(getResult()).toBeDefined();
 ```
 
-| Waiting for | Call |
-|---|---|
-| an event | `waitFor(() => events.find(e => e.type === 'DONE'), 'DONE event')` |
-| a state | `waitFor(() => machine.state === 'ready', 'machine ready')` |
-| a count | `waitFor(() => items.length >= 5, '5 items')` |
-| a file | `waitFor(() => fs.existsSync(path), \`${path} to exist\`)` |
-
 ## Helper
 
 ```typescript

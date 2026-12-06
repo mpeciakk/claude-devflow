@@ -13,14 +13,11 @@ The user approves it once, at the plan gate. No code before that "go".
 Open the run if nobody has: `~/.claude/hooks/flow-state init <slug>`, then
 `flow-state set stage=plan`.
 
-Read the project's living spec before asking anything — for a split spec, the
-index and the topic files this change touches — and the `decisions.md`
-entries of the `(Dn)` the change touches. A spec still holding a decision
-table (`grep -qE '^\| *D[0-9]+ *\|'` on the spec and its topic files) and a
-change that adds or changes a decision: migrate it first (writing-specs), its
-own commit, then plan. Then the code: grep for the
-callers of what the change touches (its blast radius), Read by range. Recent
-commits.
+Read the spec (CLAUDE.md "Specs") and the `decisions.md` entries of the
+`(Dn)` the change touches. A change that adds or changes a decision, on a spec
+whose files still hold a decision table (`grep -qE '^\| *D[0-9]+ *\|'`):
+migrate it first (writing-specs). Then the code: the callers of what the
+change touches (its blast radius), and recent commits.
 
 If the request spans several independent subsystems, say so first and plan
 the first one; each gets its own run.
@@ -91,12 +88,10 @@ plan; only a real call checks the plan against reality.
 
 ## 4. The living spec
 
-Nothing goes into the spec or `decisions.md` at the gate: until the code
-exists, the plan's Decisions section is the record. After the last task,
-executing-plans writes the decisions and the state sections together, in one
-commit on the branch, before the branch review. (A provided spec, §1, is the
-exception: it is the design, and its gaps are folded in before planning.) A decision that reverses an existing Dn
-says so in its line (`reverses D36`).
+Nothing goes into the spec or `decisions.md` at the gate (a provided spec, §1,
+aside): the plan's Decisions section is the record until executing-plans
+writes them after the last task. A decision that reverses an existing Dn says
+so (`reverses D36`).
 
 No living spec: the plan's Decisions section is the record; offer
 writing-specs as a separate job.
@@ -119,8 +114,6 @@ On return: blocking or serious objections go to the user verbatim, with your
 take on each, and get resolved — by amending the plan or by the user accepting
 the risk — before "go". A minor objection: apply it yourself only when it names
 a concrete case of wrong behaviour; drop the rest, one line each at the gate.
-One pass finds a few real bugs among invented ones — keep the bugs, not the
-volume.
 
 Log every objection once the plan is settled, in the project's
 `.flow/reviews/red-team-log.md` (create it if absent), one row each:
@@ -131,8 +124,7 @@ Log every objection once the plan is settled, in the project's
 
 "changed D": the Decision rows it added, removed or rewritten (or "no");
 "behaviour": yes when it was about how the result behaves, not wording or
-process. The log is how red-team earns its keep; commit it
-with the plan.
+process.
 
 ## 7. The gate
 
@@ -152,6 +144,5 @@ of git: nothing to commit; the plan lives at the main-checkout path only.
 Present: the decisions, the tasks (one line each), the red-team objections
 and what you did with each, the commit. Wait for "go".
 
-On "go": using-git-worktrees, then executing-plans. If the user asks to work
-on main without a worktree instead, using-git-worktrees records the main
-checkout in place (Step 0, work in place), then executing-plans.
+On "go": using-git-worktrees (it also handles working in place on request),
+then executing-plans.

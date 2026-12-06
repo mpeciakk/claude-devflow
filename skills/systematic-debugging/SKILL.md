@@ -52,9 +52,9 @@ investigate them together.
    breaks before asking why. Log a secret's presence, never its value. Tag
    every temporary log with one prefix (`[DEBUG-a4f2]`) so removing them is
    one grep. Performance: measure a baseline and bisect instead of logging.
-5. **Error deep in the stack:** trace the bad value back to where it
-   originates, grepping the callers at each level, and fix there. Method,
-   dead ends and guards after the fix: [root-cause-tracing.md](root-cause-tracing.md).
+5. **Error deep in the stack:** trace the bad value to its origin and fix it
+   there; method, dead ends and guards after the fix:
+   [root-cause-tracing.md](root-cause-tracing.md).
 
 ## Phase 2: Compare
 
@@ -74,12 +74,11 @@ understand X" and research or ask.
 
 1. **A failing test or script that reproduces the bug**, before the fix
    ([writing-good-tests.md](../executing-plans/writing-good-tests.md)).
-2. **One fix, at the root cause.** No "while I'm here" changes.
+2. **One fix, at the root cause.**
 3. **Verify:** the reproduction passes, the full suite passes, and the
    original symptom is gone in the real thing.
 4. **The fix did not work:** remove it and go back to Phase 1 with what you
-   learned. The same error after 2 fix attempts: call the advisor (CLAUDE.md
-   workflow rule 7).
+   learned.
 5. **Three failed fixes: stop.** No fourth fix. Three fixes that each close
    one variant, or that each surface a new problem elsewhere, point at the
    design — shared state, coupling, a pattern that does not fit. Put that to
@@ -117,8 +116,6 @@ fundamentals; or is visibly frustrated that the approach is not working.
 
 ## Supporting files
 
-- [root-cause-tracing.md](root-cause-tracing.md) — tracing backwards, stack
-  trace instrumentation, dead ends, guards after the fix.
 - [condition-based-waiting.md](condition-based-waiting.md) — flaky tests that
   sleep: wait for the condition, not a guessed delay.
 

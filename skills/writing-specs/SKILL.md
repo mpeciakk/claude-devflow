@@ -1,6 +1,6 @@
 ---
 name: writing-specs
-description: Use when a project has no living spec and needs one — a new project starting from an idea, or existing code whose purpose and behaviour live only in someone's head. Triggers on "napisz spec", "stwórz spec.md", "zbierz wymagania", "write a spec for this project", "co ten projekt właściwie robi", on reaching a project with no spec at the start of pipeline work, on a spec past 40 KB that needs splitting, and on a spec still holding a decision table (`| D1 |` rows) that must be migrated before a change adds or changes a decision. Otherwise this skill does not amend an existing spec — each change does, with its code (executing-plans in a run).
+description: Use when a project needs its first living spec — a new project, or code whose behaviour lives only in someone's head ("napisz spec", "stwórz spec.md", "zbierz wymagania", "write a spec for this project", "co ten projekt właściwie robi"), or a run reaching a project with no spec. Also when a spec passes 40 KB, or still holds a decision table (`| D1 |` rows) and a change is about to add or change a decision. Not for updating a spec within a change.
 ---
 
 # Writing Specs
@@ -11,9 +11,7 @@ same, and its Weryfikacja section proves it. Why things are the way they are
 lives next to it, in `decisions.md`. Written once per project, then kept true
 by every change.
 
-This is a bootstrap job — one document, one sitting, its own user gate. It
-opens no run state; a change to *code* comes afterwards, through
-development-workflow as usual.
+A bootstrap job: one document, one sitting, its own user gate, no run state.
 
 ## Two files
 
@@ -24,8 +22,9 @@ development-workflow as usual.
   that cites `(Dn)`, or wants to change that decision.
 
 Test for every line of the spec: *does an implementer need this to build the
-same thing?* No → it goes to `decisions.md` (rationale, rejected options),
-to git (history, "we changed X"), or nowhere.
+same thing?* No → it goes to `decisions.md` (rationale, rejected options), git
+(history), issues (defects, TODOs), the plan (tasks, phases), or nowhere. Code
+only as the odd contract snippet.
 
 ## Two readers, and only one of them can ask
 
@@ -35,7 +34,9 @@ they diverge, the agent's constraints decide.
 
 - **Exact values, verbatim.** Numbers with units, identifiers spelled as in
   code, user-facing strings in quotes. "A friendly error message" is not a
-  requirement; `"Nie udało się zapisać — spróbuj ponownie"` is.
+  requirement; `"Nie udało się zapisać — spróbuj ponownie"` is. "Około",
+  "roughly", "jakiś", "odpowiedni", "w miarę" left in the spec are decisions a
+  subagent will make silently.
 - **One interpretation per sentence.** If a sentence admits two readings, pick
   one — or move it to the open points with what would settle it.
 - **Behaviour by example.** A rule plus an input → result example beats a
@@ -136,10 +137,7 @@ them. Each question goes to §7 with your default; say the spec is provisional.
 | A real application with a data model and integrations | 150–350 lines |
 | A system with external contracts, auth, several components | 350+, consider one spec per component |
 
-Open points may overshoot on a legacy project — say why rather than silently
-answering questions the user has not answered. A spec longer than the code
-deserves is a document nobody maintains, and an unmaintained spec lies with
-authority.
+A legacy project may need more open points than the table suggests; say why.
 
 ## Splitting a spec past 40 KB
 
@@ -154,13 +152,10 @@ task (harmonia's 302 KB spec made spec-sync tasks 3–5× the cost of a code tas
 - Its own commit; content is moved, not rewritten, except `file:line`
   citations converted to path + symbol.
 
-A split spec is read as the index plus the topic files the change touches.
-
 ## Migrating a spec with a decision table
 
-A spec still holding `| D1 |` rows (or D rows spread over topic files) is on
-the old model. Before any change adds or changes a decision, migrate it — one
-commit, nothing else in it:
+Migrate it in one commit with nothing else in it; this covers D rows spread
+over topic files too:
 
 1. Every D row becomes entry Dn, reopenable or not: the **current value** it
    fixes goes into the state section it governs, with `(Dn)` cited there; the
@@ -183,35 +178,15 @@ commit, nothing else in it:
 6. Check: every value from the old rows is findable in the new spec
    (`grep` a sample of 10), and `wc -c` before/after.
 
-A migration is mechanical: no user gate — report the check. Inside inline
-work, commit it before noting the change's review BASE.
-
-## What does not belong in the spec
-
-- Rationale, rejected options, history, changelog → `decisions.md` or git.
-- Defect lists, TODOs, known bugs → issues.
-- Task breakdowns, phases, "definition of done" → writing-plans.
-- Code beyond the odd contract snippet.
+A migration is mechanical: no user gate — report the check.
 
 ## Finishing
 
 Put `spec.md` where the code it describes lives: project root for a single
 codebase, next to the component in a monorepo; `decisions.md` beside it.
 Commit both on their own, with the project `CLAUDE.md` block from
-`project-claude-md.md` (next to this file) — without it, a colleague's Claude
-Code never learns the spec exists. Cannot write into the repository: say so,
+`project-claude-md.md` (next to this file). Cannot write into the repository: say so,
 write it where you can, and state where it belongs.
 
 Hand it to the user: which parts are their answers, which are your inferences,
-which questions stayed open. From here the pipeline keeps it true: a change's
-decisions and state sections land together with its code.
-
-## Red flags
-
-- Asking questions before reading the code.
-- Rationale, "pierwotnie", "zmienione przez" or dates in the spec body.
-- "TBD" or an empty section in the delivered document.
-- "Około", "roughly", "jakiś", "odpowiedni", "w miarę" surviving — each one is
-  a decision left for a subagent to make silently.
-- Writing it as a plan: phases, tasks, checkboxes, estimates.
-- Quietly resolving something the user has not decided.
+which questions stayed open.

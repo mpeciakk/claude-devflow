@@ -28,15 +28,13 @@ Run `~/.claude/skills/requesting-code-review/scripts/review-package <BASE> <HEAD
 (literal SHAs; `--worktree` in place of HEAD when you are told the change is
 uncommitted) and read the file it prints once. An exit 4 means there is nothing
 to review in that range, an exit 3 that BASE is not an ancestor of HEAD: report
-BLOCKED with its message. Use `git show <sha>:<path>` for other
-revisions. For every public function, interface or format the diff changes,
+BLOCKED with its message. For every public function, interface or format the diff changes,
 grep its callers outside the diff — by name, and through re-exports and
 aliases — and list them in the report. Never move HEAD, touch the index, or create a worktree.
 
 Do the whole review yourself: no subagent for part of the diff, no second
 reviewer. A large diff gets several passes by you, and the report says so. Do
-not call the advisor: it re-reads your whole transcript at a higher rate, and
-the controller already verifies every finding.
+not call the advisor: the controller verifies every finding.
 
 ## Run it
 
@@ -75,17 +73,13 @@ Untracked artifacts from these runs are fine; changes to tracked files are not.
   for tests of impossible cases or of what another test already pins.
 - **Quality and safety.** Separation of concerns, error handling, security and
   data handling, migrations and deploy order if a contract or schema changed.
-  Any comment the change adds to code is a finding: the rule is none, the
-  names and structure must carry it.
+  Any comment the change adds to code is a finding (CLAUDE.md "Code").
 - **Load.** Find the expected load in the repo (README, deploy config): one
   person running a script, or many users and processes at once. Judge against
   it: check-then-write races, the same work done by every process, state that
   only grows, a query per item, per-process state that must be shared.
-- **Lean.** Code that should not exist or should be smaller: dead code,
-  unused options, speculative features; a helper the repo already has (name
-  the path); the standard library or platform already does it, or a new
-  dependency for a few lines; an abstraction with one implementation, config
-  nobody sets; near-copies that must change together; one function doing
+- **Lean.** What CLAUDE.md "Code" rules out (name the existing helper's
+  path), dead code, near-copies that must change together, one function doing
   unrelated jobs (split by job, never by line count). A shortcut
   whose limit the commit message names is a decision, not a finding, unless
   the expected load already crosses the limit.
@@ -102,14 +96,13 @@ a clean axis gets one line.
 Every issue, Minor included, names a concrete case: this input or situation
 leads to this wrong result, or this line costs this. Re-read the lines first —
 the caller exists, the value can really be empty, the code really is unused.
-No case, no issue: no "consider", no taste.
 An issue with a concrete case that you could not fully confirm still goes in,
 marked with its confidence — the controller verifies every finding
 (requesting-code-review §3) and drops what does not hold.
 
 ## Output
 
-Your final message IS the report. No preamble.
+Your final message is the report. No preamble.
 
     ### Verification
     [suite: command + result + the HEAD it ran on; scenario: what you ran + result, or what you could not run; load: what you assumed and where it came from]

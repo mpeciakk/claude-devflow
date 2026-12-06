@@ -92,8 +92,7 @@ suppressed the exempted part.
 
 ## Hooks beat imperatives
 
-Persuasion framing raised compliance from 33% to 72% in a lab, on single
-requests (Meincke et al., 2025). Measured here, across 2030 session
+Measured here, across 2030 session
 transcripts, the three most emphatically worded rules were the ones broken
 most:
 
