@@ -77,6 +77,29 @@ without your approval, so hostile text the first one reads can make the
 second act with no prompt; without the key, Claude Code holds such a message
 (`mode-mismatch`) for you to approve.
 
+## Hooks
+
+`flow-guard` (PreToolUse; for Bash only when the command contains
+`worktree add` or `.flow/run`) denies:
+
+- In every session: a `ScheduleWakeup` under 1200 s whose `reason` or
+  `prompt` reads as waiting for a subagent (a reviewer or fixer role, or
+  "agent" next to a word like "done" or "finish"). The subagent's completion
+  notification wakes the session on its own; `stop: true` and 1200 s or more
+  pass.
+- While the repo has an open run (`flow-state` records a worktree and the
+  stage is neither `inline` nor `finish`):
+  - a second workspace: `EnterWorktree` to any path but the recorded
+    worktree, `git worktree add` in the run's repo, `Agent` with
+    `isolation: worktree` or `remote`;
+  - writes to `.flow/run/`, from the edit tools and from Bash (redirects,
+    in-place `sed`, `rm`, `mv`, `cp`, `tee`, `dd`, interpreter one-liners).
+    In Bash the run is found from the path in the command, also after `cd`.
+
+It does not block the main thread writing code. A denial is a
+`permissionDecision: deny` printed with exit code 0; an error inside the hook
+lets the call through. Tests: `hooks/flow-guard-test`.
+
 ## Testing
 
 Discipline skills are pressure-tested per `skills/writing-skills/SKILL.md`
