@@ -25,8 +25,8 @@
   },
   "model": "opus",
   "attribution": {
-    "commit": "AI-assisted: code written by Claude, supervised and reviewed by a human engineer.\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nReviewed-by: Maciej (mvciek) <mpeciakk@gmail.com>",
-    "pr": "AI-assisted: code written by Claude, supervised and reviewed by a human engineer."
+    "commit": "AI-assisted, supervised and reviewed by a human engineer.\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nReviewed-by: Maciej (mvciek) <mpeciakk@gmail.com>",
+    "pr": "AI-assisted, supervised and reviewed by a human engineer."
   },
   "skillOverrides": {
     "anthropic-skills:cloudflare": "off",
