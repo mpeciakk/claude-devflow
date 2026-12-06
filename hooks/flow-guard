@@ -119,16 +119,14 @@ def written_paths(part):
 def run_state_roots(command, cwd):
     if ".flow/run" not in command:
         return set()
-    roots = set()
+    roots, cwds = set(), {cwd}
     for part in subcommands(command):
         words = [t for t in part if not re.match(r"^\w+=", t)]
         if words[:1] == ["cd"] and len(words) > 1:
-            cwd = os.path.join(cwd, os.path.expanduser(words[1]))
+            cwds |= {os.path.join(c, os.path.expanduser(words[1])) for c in cwds}
             continue
         for path in written_paths(part):
-            root = run_roots(path, cwd)
-            if root:
-                roots.add(root)
+            roots |= {root for c in cwds if (root := run_roots(path, c))}
     return roots
 
 

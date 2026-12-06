@@ -193,6 +193,7 @@ check "rm of another repo's run dir" allow "$(bash_payload "$REPO" "rm -rf $OTHE
 check "sed on run state by absolute path from another repo" deny "$(bash_payload "$OTHER" "sed -i 's/started/done/' $REPO/.flow/run/state.json")"
 check "cd into run repo then sed (Code Mode form)" deny "$(bash_payload "$OTHER" "cd '$REPO' && sed -i 's/started/done/' .flow/run/state.json")"
 check "cd into run repo then read state" allow "$(bash_payload "$OTHER" "cd '$REPO' && cat .flow/run/state.json")"
+check "failed cd then relative write in run repo" deny "$(bash_payload "$REPO" "cd /nonexistent-dir; sed -i 's/started/done/' .flow/run/state.json")"
 
 echo "=== deny messages carry the run, not an off switch ==="
 r=$(deny_reason "$(edit_payload "$REPO" "$REPO/.flow/run/state.json" "" "" Write)")
