@@ -84,41 +84,60 @@ def subcommands(command):
         yield part
 
 
-def in_run_dir(path, cwd, run_dir):
+def run_roots(path, cwd):
     full = os.path.realpath(os.path.join(cwd, os.path.expanduser(path)))
-    return full == run_dir.rstrip(os.sep) or full.startswith(run_dir)
+    marker = os.sep + os.path.join(".flow", "run")
+    if full.endswith(marker) or marker + os.sep in full:
+        return full[:full.index(marker)]
+    return None
 
 
-def writes_run_state(command, cwd, run_dir):
+def written_paths(part):
+    for i, token in enumerate(part[:-1]):
+        if REDIRECTS.match(token):
+            yield part[i + 1]
+    words = [t for t in part if not re.match(r"^\w+=", t)]
+    if not words:
+        return
+    cmd = os.path.basename(words[0])
+    args = [t for t in words[1:] if not t.startswith("-")]
+    flags = [t for t in words[1:] if t.startswith("-")]
+    if cmd in IN_PLACE and any("i" in f.lstrip("-") or f.startswith("--in-place") for f in flags):
+        yield from args
+    elif cmd in REMOVERS or cmd == "mv":
+        yield from args
+    elif cmd in COPIERS and args:
+        yield args[-1]
+    elif cmd == "dd":
+        yield from (a[3:] for a in args if a.startswith("of="))
+    elif re.match(r"(python|node|ruby)", cmd):
+        text = " ".join(words)
+        if INTERPRETER_WRITE.search(text):
+            yield from RUN_PATH_TEXT.findall(text)
+
+
+def run_state_roots(command, cwd):
     if ".flow/run" not in command:
-        return False
+        return set()
+    roots = set()
     for part in subcommands(command):
-        hit = lambda p: in_run_dir(p, cwd, run_dir)
-        for i, token in enumerate(part[:-1]):
-            if REDIRECTS.match(token) and hit(part[i + 1]):
-                return True
         words = [t for t in part if not re.match(r"^\w+=", t)]
-        if not words:
+        if words[:1] == ["cd"] and len(words) > 1:
+            cwd = os.path.join(cwd, os.path.expanduser(words[1]))
             continue
-        cmd = os.path.basename(words[0])
-        args = [t for t in words[1:] if not t.startswith("-")]
-        flags = [t for t in words[1:] if t.startswith("-")]
-        if cmd in IN_PLACE and any("i" in f.lstrip("-") or f.startswith("--in-place") for f in flags) \
-                and any(hit(a) for a in args):
-            return True
-        if cmd in REMOVERS and any(hit(a) for a in args):
-            return True
-        if cmd == "mv" and any(hit(a) for a in args):
-            return True
-        if cmd in COPIERS and args and hit(args[-1]):
-            return True
-        if cmd == "dd" and any(a.startswith("of=") and hit(a[3:]) for a in args):
-            return True
-        if re.match(r"(python|node|ruby)", cmd):
-            text = " ".join(words)
-            if INTERPRETER_WRITE.search(text) and any(hit(p) for p in RUN_PATH_TEXT.findall(text)):
-                return True
-    return False
+        for path in written_paths(part):
+            root = run_roots(path, cwd)
+            if root:
+                roots.add(root)
+    return roots
+
+
+def check_bash_run_state(module, command, cwd):
+    for root in run_state_roots(command, cwd):
+        state = module.load_at(root)
+        if state and state.get("worktree") and state.get("stage") not in STOOD_DOWN:
+            task = f"run '{state.get('task') or 'unnamed'}': {module.state_file(root)}"
+            check_run_state(root, task, os.path.join(root, ".flow", "run", "state.json"))
 
 
 def worktree_add_dir(command):
@@ -217,6 +236,9 @@ def main():
         allow()
 
     module = flow_state()
+    command = (payload.get("tool_input") or {}).get("command")
+    if tool == "Bash" and isinstance(command, str):
+        check_bash_run_state(module, command, cwd)
     target = target_file(payload) if tool in EDIT_TOOLS else ""
 
     root = module.repo_root(cwd)
@@ -239,10 +261,6 @@ def main():
             allow()
         check_run_state(root, task, target)
     elif tool in WORKSPACE_TOOLS:
-        command = (payload.get("tool_input") or {}).get("command")
-        run_dir = os.path.join(os.path.realpath(root), ".flow", "run") + os.sep
-        if tool == "Bash" and isinstance(command, str) and writes_run_state(command, cwd, run_dir):
-            check_run_state(root, task, os.path.join(root, ".flow", "run", "state.json"))
         check_workspace(payload, cwd, module, root, worktree, task)
     allow()
 

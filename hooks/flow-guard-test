@@ -190,6 +190,9 @@ check "read run state then npm install" allow "$(bash_payload "$REPO" 'cat .flow
 check "json.dumps pretty-print of run state" allow "$(bash_payload "$REPO" "python3 -c \"import json; print(json.dumps(json.load(open('.flow/run/state.json')), indent=2))\"")"
 check "cp out of run state" allow "$(bash_payload "$REPO" 'cp .flow/run/state.json /tmp/backup.json')"
 check "rm of another repo's run dir" allow "$(bash_payload "$REPO" "rm -rf $OTHER/.flow/run")"
+check "sed on run state by absolute path from another repo" deny "$(bash_payload "$OTHER" "sed -i 's/started/done/' $REPO/.flow/run/state.json")"
+check "cd into run repo then sed (Code Mode form)" deny "$(bash_payload "$OTHER" "cd '$REPO' && sed -i 's/started/done/' .flow/run/state.json")"
+check "cd into run repo then read state" allow "$(bash_payload "$OTHER" "cd '$REPO' && cat .flow/run/state.json")"
 
 echo "=== deny messages carry the run, not an off switch ==="
 r=$(deny_reason "$(edit_payload "$REPO" "$REPO/.flow/run/state.json" "" "" Write)")
