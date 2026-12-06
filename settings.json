@@ -32,7 +32,7 @@
     "anthropic-skills:wrangler": "off",
     "anthropic-skills:google-workspace": "off",
     "anthropic-skills:import-memory": "off",
-    "anthropic-skills:the-humanizer": "user-invocable-only",
+    "anthropic-skills:the-humanizer": "off",
     "anthropic-skills:docs": "off",
     "anthropic-skills:built-in-browser": "off",
     "anthropic-skills:computer-use": "off",
