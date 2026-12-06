@@ -31,7 +31,7 @@ into the repo (copy it under `.flow/` if it lives outside), then plan from it.
 Before writing the plan, run the grill scan (`grill-gate.md` in this
 directory): stay silent when nothing is open, grill until nothing is.
 
-Where there is a real fork, give 2–3 options with trade-offs and your
+Where there is a real fork, give 2–4 options with trade-offs and your
 recommendation. Where there is none, do not invent one.
 
 ## 3. The plan

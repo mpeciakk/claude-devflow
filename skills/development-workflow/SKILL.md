@@ -36,9 +36,9 @@ every worktree.
 ## Rules
 
 - **Run continuously between gates.** The approved plan is the instruction.
-  Stop only at a gate, on a blocker you cannot resolve, on ambiguity the plan
-  does not settle, or when the context check after a task asks for `/clear` +
-  "kontynuuj".
+  Stop only at a gate, on a blocker you cannot resolve, on a plan conflict
+  that is the user's call (`executing-plans`), or when the context check
+  after a task asks for `/clear` + "kontynuuj".
 
 ## `.flow/`
 

@@ -1,6 +1,6 @@
 ---
 name: using-git-worktrees
-description: Use when starting feature work that needs an isolated workspace (git worktree), or before executing an implementation plan
+description: Use when a run needs its worktree (development-workflow), or before executing an implementation plan
 ---
 
 # Using Git Worktrees

@@ -1,6 +1,6 @@
 ---
 name: branch-reviewer
-description: Reviews a whole branch or a finished inline change before it lands — the review stage of a planned run, and ad-hoc "review my changes" requests. Runs the tests and the change's real verification, checks the spec decisions it touches.
+description: Dispatched by requesting-code-review, never directly — reviews a whole branch or a finished inline change before it lands. Runs the tests and the change's real verification, checks the spec decisions it touches.
 model: opus
 effort: high
 disallowedTools: Edit, Write, NotebookEdit, Artifact, Skill

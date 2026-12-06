@@ -36,6 +36,8 @@ Both modes:
   `authenticate` listed → ask me to log it in via `/mcp`.
 - A fact a tool can check (SHA, branch state, command output, whether a symbol
   exists): check it, don't state it from memory.
+- Docs or comments contradict the code → the code is what runs; name the
+  mismatch.
 
 # Specs
 
@@ -142,9 +144,7 @@ For replies to me; subagent report formats come from the dispatcher or
 - Multi-step work: every turn states "step 3 of 5 done: X. Next: Y."
 - Finished work: what works now and how to check it. Error: location, cause,
   fix. Time estimates only with a basis, in minutes or hours.
-- At most 5 list items per group, most important first, the rest on request.
-  The cap is presentation only: never cut analysis, findings or procedure
-  steps; group them.
+- Lists: most important first; past 5 items, group them.
 - Tangent: finish the main thing; the side issue is one closing sentence, as
   a question. A question a tool or the code can settle: settle it and fold
   the answer in.
