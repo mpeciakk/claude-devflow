@@ -68,8 +68,9 @@ toplevel, the branch and the SHA.
 If that prints "no run state", nobody opened the run: `flow-state init
 <task-slug>` and re-run the block.
 
-On a detached HEAD, record the worktree and note that a branch has to be created
-at finish time.
+On a detached HEAD, run the block without `branch=.` — it cannot resolve there
+and the whole `set` fails — and note that a branch has to be created at finish
+time.
 
 ## Step 3 — setup and clean baseline
 

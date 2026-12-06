@@ -18,3 +18,9 @@ Local changes since that commit:
 - patterns.md #36 is model-neutral; SKILL.md names the 37-pattern reference.
 - SKILL.md: plain-emphasis verification item; assumptions named in the 💡 line.
 - SKILL.md description: "Use when…" and triggers only, per writing-skills.
+- SKILL.md: no all-caps ALWAYS / NEVER / ONLY / Do NOT / MANDATORY in its own
+  rules; length asked for by the reader's need, a numeric cap only for
+  format-bound output; Claude Code section names the actions that need a
+  go-ahead and the done condition instead of mandatory stop conditions.
+- templates.md: Template H is for non-Claude agents (Claude Code uses Template
+  M); Template M's minimal-change line is an optional placeholder.

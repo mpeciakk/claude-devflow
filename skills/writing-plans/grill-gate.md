@@ -35,9 +35,10 @@ branch of the decision tree, resolving dependencies **first** (a decision that
 gates other decisions comes before them).
 
 - **One question at a time.**
-- **Every question carries your recommended default** and one line of reasoning,
-  so the user can just confirm. Word it so "tak" accepts the recommendation —
-  "Bierzemy X (bo Y)?", not "X czy Z?".
+- **Every question leads with your recommendation** and one line of reasoning,
+  so "tak" accepts it. A real fork lists its 2–4 options with a one-line
+  trade-off under that line (CLAUDE.md "Response shape"); never a bare
+  "X czy Z?".
 - **Facts you look up; decisions you ask.**
 - **Re-scan after each answer.** An answer can open new points or close several
   at once. Continue until the scan returns zero.

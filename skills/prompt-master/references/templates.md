@@ -13,7 +13,7 @@ Full template library for Prompt Master. Read the relevant template when the use
 | [E — Chain of Thought](#template-e--chain-of-thought) | Logic, math, analysis, debugging |
 | [F — Few-Shot](#template-f--few-shot) | Consistent structured output, pattern replication |
 | [G — File-Scope](#template-g--file-scope) | Cursor, Windsurf, Copilot — code editing AI |
-| [H — ReAct + Stop Conditions](#template-h--react--stop-conditions) | Claude Code, Devin — autonomous agents |
+| [H — ReAct + Stop Conditions](#template-h--react--stop-conditions) | Devin, SWE-agent, AutoGPT — autonomous agents (Claude Code: Template M) |
 | [I — Visual Descriptor](#template-i--visual-descriptor) | Midjourney, DALL-E, Stable Diffusion, Sora |
 | [J — Reference Image Editing](#template-j--reference-image-editing) | Editing an existing image with a reference |
 | [K — ComfyUI](#template-k--comfyui) | ComfyUI node-based image workflows |
@@ -216,7 +216,7 @@ Done When:
 
 ## Template H — ReAct + Stop Conditions
 
-*Use for Claude Code, Devin, AutoGPT, and any AI that takes autonomous actions. Runaway loops and scope explosion are the biggest credit killers in agentic workflows — stop conditions are not optional.*
+*Use for Devin, AutoGPT, and any AI that takes autonomous actions; for Claude Code use Template M. Runaway loops and scope explosion are the biggest credit killers in agentic workflows — stop conditions are not optional.*
 
 ```
 Objective:
@@ -412,11 +412,11 @@ Run these in order. Each output feeds the next.
 
 ## Scope
 - Work only in: [specific files and directories]
-- Do NOT touch: [forbidden files — .env, package-lock.json, configs, anything outside scope]
+- Do not touch: [forbidden files — .env, package-lock.json, configs, anything outside scope]
 
 ## Constraints
 - [Stack version, naming conventions, no new dependencies without asking]
-- Only make changes directly requested. Do not add features, abstractions, or files beyond what was asked.
+- [If a minimal change is wanted: Only make changes directly requested. Do not add features, abstractions, or files beyond what was asked.]
 
 ## Acceptance Criteria
 - [ ] [Binary check 1]

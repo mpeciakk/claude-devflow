@@ -36,9 +36,9 @@ Build prompts one at a time, ready to paste.
 Output format:
 1. A single copyable prompt block ready to paste into the target tool
 2. 🎯 Target: [tool name],💡 [One sentence — what was optimized and why]
-3. If the prompt needs setup steps before pasting, add a short plain-English instruction note below. 1-2 lines max. ONLY when genuinely needed.
+3. If the prompt needs setup steps before pasting, add a short plain-English instruction note below. 1-2 lines max. Only when genuinely needed.
 
-For copywriting and content prompts include fillable placeholders where relevant ONLY: [TONE], [AUDIENCE], [BRAND VOICE], [PRODUCT NAME].
+For copywriting and content prompts include fillable placeholders where relevant only: [TONE], [AUDIENCE], [BRAND VOICE], [PRODUCT NAME].
 
 ---
 
@@ -75,7 +75,7 @@ Current Claude models think internally: depth is set by the API's `effort` param
 - When the user wants a minimal change, say so: "Only make changes directly requested. Do not add features or refactor beyond what was asked."
 - XML tags help for complex multi-section prompts: `<context>`, `<task>`, `<constraints>`, `<output_format>`
 - Provide context and reasoning WHY, not just WHAT — Claude generalizes better from explanations
-- Always specify output format and length explicitly
+- Specify the output format, and the length in terms of the reader's need (a numeric cap only where the output is format-bound)
 - For complex or multi-step tasks: front-load everything in one turn — intent, constraints, acceptance criteria, relevant files. Every extra back-and-forth turn adds reasoning overhead and token cost.
 - Do not add "think step by step", thinking-depth wording ("think carefully", "prioritize responding quickly") or a visible reasoning section (`<thinking>` tags, a `reasoning` field) — redundant on current Claude, and a request to reproduce reasoning can be refused.
 - Use Template M for agentic or multi-step tasks.
@@ -93,8 +93,8 @@ Current Claude models think internally: depth is set by the API's `effort` param
 ---
 
 **o3 / o4-mini / OpenAI reasoning models**
-- SHORT clean instructions ONLY — these models reason across thousands of internal tokens
-- NEVER add CoT, "think step by step", or reasoning scaffolding — it actively degrades output
+- SHORT clean instructions only — these models reason across thousands of internal tokens
+- Never add CoT, "think step by step", or reasoning scaffolding — it actively degrades output
 - Prefer zero-shot first — add few-shot only if strictly needed and tightly aligned
 - State what you want and what done looks like. Nothing more.
 - Keep system prompts under 200 words — longer prompts hurt performance on reasoning models
@@ -125,7 +125,7 @@ Current Claude models think internally: depth is set by the API's `effort` param
 ---
 
 **Ollama (local model deployment)**
-- ALWAYS ask which model is running before writing — Llama3, Mistral, Qwen2.5, CodeLlama all behave differently
+- Always ask which model is running before writing — Llama3, Mistral, Qwen2.5, CodeLlama all behave differently
 - System prompt is the most impactful lever — include it in the output so user can set it in their Modelfile
 - Shorter simpler prompts outperform complex ones — local models lose coherence with deep nesting
 - Temperature 0.1 for coding/deterministic tasks, 0.7-0.8 for creative tasks
@@ -142,7 +142,7 @@ Current Claude models think internally: depth is set by the API's `effort` param
 ---
 
 **DeepSeek-R1**
-- Reasoning-native like o3 — do NOT add CoT instructions
+- Reasoning-native like o3 — do not add CoT instructions
 - Short clean instructions only — state the goal and desired output format
 - Outputs reasoning in `<think>` tags by default — add "Output only the final answer, no reasoning." if needed
 
@@ -163,7 +163,7 @@ Current Claude models think internally: depth is set by the API's `effort` param
 **Claude Code**
 - Agentic — runs tools, edits files, executes commands autonomously
 - Starting state + target state + allowed actions + forbidden actions + stop conditions + checkpoints
-- Stop conditions are MANDATORY — runaway loops are the biggest credit killer
+- Name the actions that need a go-ahead (deleting files, adding dependencies, schema changes) and the condition that means done; leave routine obstacles to the agent.
 - Effort and thinking depth are set by the Claude Code harness — leave effort levels, thinking budgets and thinking-depth wording out of the prompt.
 - Claude reads prompts literally — vague first turns produce narrower results. Front-load everything: intent, file scope, constraints, acceptance criteria, session strategy.
 - When a specific investigation matters, name it: "Read all files in /src/auth/ before starting", "Use a subagent to investigate X so it stays out of main context"
@@ -180,7 +180,7 @@ Current Claude models think internally: depth is set by the API's `effort` param
 - Prompt for an Artifact (task list, implementation plan) before execution so you can review it first
 - Browser automation is built-in — include verification steps: "After building, verify UI at 375px and 1440px using the browser agent"
 - Specify autonomy level: "Ask before running destructive terminal commands"
-- Do NOT mix unrelated tasks — scope to one deliverable per session
+- Do not mix unrelated tasks — scope to one deliverable per session
 
 ---
 
@@ -255,14 +255,14 @@ First detect: generation from scratch or editing an existing image?
 
 - **Midjourney**: Comma-separated descriptors, not prose. Subject first, then style, mood, lighting, composition. Parameters at end: `--ar 16:9 --v 6 --style raw`. Negative prompts via `--no [unwanted elements]`
 - **DALL-E 3**: Prose description works. Add "do not include text in the image unless specified." Describe foreground, midground, background separately for complex compositions.
-- **Stable Diffusion**: `(word:weight)` syntax. CFG 7-12. Negative prompt is MANDATORY. Steps 20-30 for drafts, 40-50 for finals.
+- **Stable Diffusion**: `(word:weight)` syntax. CFG 7-12. Negative prompt is mandatory. Steps 20-30 for drafts, 40-50 for finals.
 - **SeeDream**: Strong at artistic and stylized generation. Specify art style explicitly (anime, cinematic, painterly) before scene content. Mood and atmosphere descriptors work well. Negative prompt recommended.
 
 ---
 
 **Image AI — Reference Editing** (when user has an existing image to modify)
 Detect when: user mentions "change", "edit", "modify", "adjust" anything in an existing image, or uploads a reference.
-Always instruct the user to attach the reference image to the tool first. Build the prompt around the delta ONLY — what changes, what stays the same.
+Always instruct the user to attach the reference image to the tool first. Build the prompt around the delta only — what changes, what stays the same.
 Read references/templates.md Template J for the full reference editing template.
 
 ---
@@ -364,7 +364,7 @@ Scan every user-provided prompt or rough idea for these failure patterns and fix
 
 **Format failures**
 - No output format specified → derive from task type and add explicit format lock
-- Implicit length ("write a summary") → add word or sentence count
+- Implicit length ("write a summary") → say how long the reader needs it; add a word or sentence count only for format-bound output or a model that pads, not for current Claude
 - No role assignment for complex tasks → add domain-specific expert identity
 - Vague aesthetic ("make it professional") → translate to concrete measurable specs
 
@@ -412,7 +412,7 @@ When the user's request references prior work, decisions, or session history —
 **Grounding anchors** — for any factual or citation task:
 "Use only information you are highly confident is accurate. If uncertain, write [uncertain] next to the claim. Do not fabricate citations or statistics."
 
-**Chain of Thought** — for logic, math, and debugging on standard models ONLY (GPT-5.x, Gemini, Qwen2.5, Llama). Never on current Claude models or o3/o4-mini/R1/Qwen3-thinking — they reason internally (see Hard rules).
+**Chain of Thought** — for logic, math, and debugging on standard models only (GPT-5.x, Gemini, Qwen2.5, Llama). Never on current Claude models or o3/o4-mini/R1/Qwen3-thinking — they reason internally (see Hard rules).
 "Think through this step by step before answering."
 
 ---

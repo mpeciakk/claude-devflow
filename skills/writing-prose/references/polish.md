@@ -40,8 +40,7 @@ Błędu w cytacie nie poprawiasz. Nazw własnych nie poprawiasz.
 ## Tabela werdyktów
 
 Werdykty sprawdzone w Poradni Językowej PWN, WSJP PAN i zasadach RJP.
-Popularne poradniki, także wcześniejsze wersje tego skilla, część z tych form
-błędnie nazywały błędami.
+Popularne poradniki część z tych form błędnie nazywają błędami.
 
 | Forma | Etykieta | Uzasadnienie | We własnym tekście oficjalnym |
 |---|---|---|---|

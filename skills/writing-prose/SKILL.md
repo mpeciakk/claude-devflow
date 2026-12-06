@@ -203,10 +203,10 @@ table and the 2026 reform:
 
 ## References
 
-- `references/patterns.md`: each row of the table with before and after in
-  both languages, why it reads as a default, and dated word lists. Read when
-  a row's condition is unclear for the sentence in front of you, or for an
-  audit.
+- `references/patterns.md`: the rows of the table with conditions, examples in
+  both languages where an example helps, why it reads as a default, and dated
+  word lists. Read when a row's condition is unclear for the sentence in front
+  of you, or for an audit.
 - `references/polish.md`: the Polish norm: verdict table, the 2026 spelling
   reform, punctuation, numbers and dates, calques from English, plain
   language and its limits, sources. Read before labelling a form, and

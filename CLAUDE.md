@@ -9,10 +9,11 @@ that alters behaviour across modules or touches a spec decision: note the
 
 **A run** (skill `development-workflow`) is for a change that spans several
 domains or won't fit in one sitting. It is built in a worktree
-(`EnterWorktree`); the main thread keeps its state in
-`~/.claude/hooks/flow-state`; the skill holds its stages and gates. You write
-the task code yourself; subagents only read: parallel work, verbose output,
-review. "kontynuuj" with a run open = resume from `flow-state`.
+(`EnterWorktree`); the main thread keeps its state through
+`~/.claude/hooks/flow-state` (`show` prints it; the file is
+`<main-checkout>/.flow/run/state.json`); the skill holds its stages and
+gates. You write the task code yourself; subagents only read: parallel work,
+verbose output, review. "kontynuuj" with a run open = resume from `flow-state`.
 
 Both modes:
 - Process skills (`development-workflow`, `systematic-debugging`,
