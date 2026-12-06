@@ -127,6 +127,12 @@
             "command": "~/.claude/hooks/flow-guard",
             "if": "Bash(*worktree add*)",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/flow-guard",
+            "if": "Bash(*.flow/run*)",
+            "timeout": 10
           }
         ]
       }

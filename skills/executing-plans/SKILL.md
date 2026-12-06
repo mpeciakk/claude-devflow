@@ -1,6 +1,6 @@
 ---
 name: executing-plans
-description: Use when executing an approved plan task by task, or resuming a run ("go", "execute the plan", "next task", "kontynuuj", after /clear or compaction).
+description: Use when executing a plan the user approved with "go", task by task, or resuming a run that flow-state shows open ("execute the plan", "next task", "kontynuuj" with a run open, after /clear or compaction). Not for a plan file nobody approved: ask first.
 ---
 
 # Executing Plans
@@ -8,31 +8,22 @@ description: Use when executing an approved plan task by task, or resuming a run
 Work an approved plan one task at a time, yourself, in the run's worktree;
 then one review of the whole branch.
 
-## Your role
-
-You write the task code; subagents only read (CLAUDE.md workflow rule 5) — a
-subagent handed the same task loses what you know and does not build it
-better.
-
 ## Before Task 1
 
 1. A workspace with a green baseline: using-git-worktrees. Ledger entry `0:
    done` means it is already there.
 2. `~/.claude/hooks/flow-state set stage=implement`.
-3. Resuming: `flow-state show` and `git log` over recollection. Tasks marked
-   done are done — start at the first one that is not. If your cwd is not the
-   recorded worktree, `EnterWorktree` with `path` first.
+3. Resuming: start at the first task `flow-state show` does not mark done. If
+   your cwd is not the recorded worktree, `EnterWorktree` with `path` first.
 
 ## Per task
 
 1. **Record:** `~/.claude/hooks/flow-state task N started`.
-2. **Read** the task — Outcome, Acceptance, Area, Context — everything
-   above the first task in the plan, and its `## Rulings`: Decisions,
-   Constraints and Rulings bind every task. Then the Area's code, by range.
-3. **Build** it in the task's Area. Tests per CLAUDE.md "Code" (traps:
-   [writing-good-tests.md](writing-good-tests.md)); anything unexpected per
-   systematic-debugging.
-4. **Verify:** the task's tests and the project suite, run, output shown.
+2. **Read** the task, everything above the first task, and `## Rulings` (all
+   of it binds every task), then the Area's code.
+3. **Build** it in the task's Area (test traps:
+   [writing-good-tests.md](writing-good-tests.md)).
+4. **Verify:** the task's tests and the project suite.
 5. **Commit** on the branch, then record the range from `git log`:
    `flow-state task N done "<base7>..<head7>"`. After the run's first done,
    if the repo has a remote, `git push -u origin <branch>`.
@@ -75,19 +66,11 @@ check, or the end of the plan.
      citing `(Dn)` where a decision constrains it; open points the branch
      settled are deleted. Cite code by path and symbol.
    Nothing touched the spec's claims or decisions: say so in one line.
-2. **Branch review:** requesting-code-review. Pass it the plan path, `base`
-   from the run state, HEAD, the spec sections you updated and the D entries
-   you added or changed. Act on it per
-   that skill — each round goes into the ledger — then record the review
-   closed:
+2. **Branch review:** requesting-code-review, naming the spec sections and D
+   entries you updated; then record it closed:
 
 ```bash
 ~/.claude/hooks/flow-state task branch-review done "<base7>..<head7>"
 ```
 
 Then finishing-a-development-branch.
-
-## Never
-
-- Redo a task the ledger marks done.
-- Skip the branch review.

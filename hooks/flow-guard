@@ -17,6 +17,13 @@ COMPLETION_WORDS = ("finish", "done", "complete", "report", "verdict", "result",
                     "returned", "came back", "skończy", "zakończy", "gotow")
 AGENT_WORD = re.compile(r"(?<![\w-])agents?(?![\w-])", re.IGNORECASE)
 FALLBACK_FLOOR_S = 1200
+SEPARATORS = {";", "&&", "||", "|", "&", "|&"}
+REDIRECTS = re.compile(r"^&?>[>|]?$")
+IN_PLACE = {"sed", "perl", "gawk"}
+REMOVERS = {"rm", "truncate", "tee", "sponge", "shred"}
+COPIERS = {"cp", "install", "ln"}
+INTERPRETER_WRITE = re.compile(r"json\.dump\(|write_text|write_bytes|writeFile|open\([^)]*['\"][wa]")
+RUN_PATH_TEXT = re.compile(r"[\w./~-]*\.flow/run[\w./-]*")
 
 
 def allow():
@@ -56,6 +63,62 @@ def check_run_state(root, task, target):
             "hook and resumed session believes about the run. Use `flow-state`; "
             f"only the user decides to move a run inline or end it. [{task}]"
         )
+
+
+def subcommands(command):
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        tokens = command.split()
+    part = []
+    for token in tokens:
+        if token in SEPARATORS:
+            if part:
+                yield part
+            part = []
+        else:
+            part.append(token)
+    if part:
+        yield part
+
+
+def in_run_dir(path, cwd, run_dir):
+    full = os.path.realpath(os.path.join(cwd, os.path.expanduser(path)))
+    return full == run_dir.rstrip(os.sep) or full.startswith(run_dir)
+
+
+def writes_run_state(command, cwd, run_dir):
+    if ".flow/run" not in command:
+        return False
+    for part in subcommands(command):
+        hit = lambda p: in_run_dir(p, cwd, run_dir)
+        for i, token in enumerate(part[:-1]):
+            if REDIRECTS.match(token) and hit(part[i + 1]):
+                return True
+        words = [t for t in part if not re.match(r"^\w+=", t)]
+        if not words:
+            continue
+        cmd = os.path.basename(words[0])
+        args = [t for t in words[1:] if not t.startswith("-")]
+        flags = [t for t in words[1:] if t.startswith("-")]
+        if cmd in IN_PLACE and any("i" in f.lstrip("-") or f.startswith("--in-place") for f in flags) \
+                and any(hit(a) for a in args):
+            return True
+        if cmd in REMOVERS and any(hit(a) for a in args):
+            return True
+        if cmd == "mv" and any(hit(a) for a in args):
+            return True
+        if cmd in COPIERS and args and hit(args[-1]):
+            return True
+        if cmd == "dd" and any(a.startswith("of=") and hit(a[3:]) for a in args):
+            return True
+        if re.match(r"(python|node|ruby)", cmd):
+            text = " ".join(words)
+            if INTERPRETER_WRITE.search(text) and any(hit(p) for p in RUN_PATH_TEXT.findall(text)):
+                return True
+    return False
 
 
 def worktree_add_dir(command):
@@ -176,6 +239,10 @@ def main():
             allow()
         check_run_state(root, task, target)
     elif tool in WORKSPACE_TOOLS:
+        command = (payload.get("tool_input") or {}).get("command")
+        run_dir = os.path.join(os.path.realpath(root), ".flow", "run") + os.sep
+        if tool == "Bash" and isinstance(command, str) and writes_run_state(command, cwd, run_dir):
+            check_run_state(root, task, os.path.join(root, ".flow", "run", "state.json"))
         check_workspace(payload, cwd, module, root, worktree, task)
     allow()
 
