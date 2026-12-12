@@ -1,6 +1,6 @@
 ---
 name: executing-plans
-description: Use when executing a plan the user approved with "go", task by task, or resuming a run that flow-state shows open ("execute the plan", "next task", "kontynuuj" with a run open, after /clear or compaction). Not for a plan file nobody approved: ask first.
+description: Use when executing a plan the user approved with "go", task by task, or resuming a run that flow-state shows open ("execute the plan", "next task", "continue" with a run open, after /clear or compaction). Not for a plan file nobody approved: ask first.
 ---
 
 # Executing Plans
@@ -29,7 +29,7 @@ then one review of the whole branch.
    if the repo has a remote, `git push -u origin <branch>`.
 6. **Context check.** A hook on `flow-state task … done` reports when the
    session is above 300k tokens. When it does, stop and ask the user for
-   `/clear`, then "kontynuuj": the ledger resumes the run at the next task, and
+   `/clear`, then "continue": the ledger resumes the run at the next task, and
    `/clear` costs nothing where a compaction is itself a large request.
 
 Then the next task, without checking in.

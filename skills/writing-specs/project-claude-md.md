@@ -14,44 +14,44 @@ file exists, add the block as its own sections and leave the rest untouched.
 
 - The spec path. Per-component specs: list each path with its component and
   its `decisions.md`. A split spec: say `spec.md` is the index and the
-  content is in `docs/<temat>.md`.
+  content is in `docs/<topic>.md`.
 - Drop the lines for `.flow/` directories the repository does not have; drop
   the whole `.flow/` section if there is none.
-- Polish, unless the spec is in English — then translate the block.
+- The spec's language: translate the block when the spec is not in English.
 
 At most 30 lines: every session in the project pays for it.
 
 ## The block
 
 ```markdown
-## Dokumentacja projektu
+## Project documentation
 
-`spec.md` opisuje, czym projekt jest teraz: cel, zachowanie, kontrakty,
-inwarianty, punkty otwarte i jak to zweryfikować. Przeczytaj go w całości
-przed zmianą i zanim zapytasz użytkownika o coś, co spec może rozstrzygać.
-`decisions.md` obok niego to log decyzji: dlaczego tak, co odrzucono.
+`spec.md` describes what the project is now: purpose, behaviour, contracts,
+invariants, open points and how to verify it. Read it in full before a change
+and before asking the user something the spec may settle. `decisions.md`
+beside it is the decision log: why it is this way, what was rejected.
 
-- Zmiana zachowania opisanego w specu aktualizuje spec razem z kodem (w runie:
-  jednym commitem po ostatnim tasku); nieaktualny spec szkodzi bardziej niż brak.
-- „(D7)” w specu odsyła do wpisu w `decisions.md` — przeczytaj go, zanim
-  zmienisz to miejsce. Zmianę sprzeczną z decyzją najpierw uzgodnij
-  z użytkownikiem, potem dopisz nowy wpis (następny numer po ostatnim
-  `## D`) i zmień status starego; treści starego wpisu nie przepisuj.
-- Spec opisuje stan, nie historię ani pracę: bez uzasadnień, changelogu, TODO, tasków.
-- Numery sekcji (§N) i decyzji (DN) są stałe. Kod cytuj ścieżką i symbolem.
+- A change to behaviour the spec describes updates the spec with the code (in
+  a run: one commit after the last task); a stale spec is worse than none.
+- "(D7)" in the spec points to an entry in `decisions.md` — read it before
+  changing that place. A change that contradicts a decision is agreed with the
+  user first; then add a new entry (the next number after the last `## D`)
+  and change the old entry's status; never rewrite the old entry's text.
+- The spec describes state, not history or work: no rationale, changelog, TODOs.
+- Section (§N) and decision (DN) numbers never change. Cite code by path+symbol.
 
-## Katalog `.flow/`
+## The `.flow/` directory
 
-`.flow/` to warsztat autora: plany zmian przygotowane z Claude Code. To historia,
-nie źródło prawdy o stanie projektu — tym jest spec.
+`.flow/` is the author's workshop: change plans prepared with Claude Code. It is
+history; the source of truth about the project's state is the spec.
 
-- `.flow/plans/RRRR-MM-DD-<zmiana>.md` — plan jednej zmiany z chwili
-  planowania: decyzje, taski i sekcja `## Rulings` z rozstrzygnięciami podjętymi
-  w trakcie pracy. Czytaj, gdy szukasz uzasadnienia zmiany. Może opisywać stan,
-  którego już nie ma.
-- `.flow/specs/`, `.flow/design/`, `.flow/probes/`, `.flow/reviews/` — starsze
-  zapisy projektowe, próby i przeglądy: materiał dowodowy do decyzji.
-- `.flow/run/` — lokalny stan narzędzi autora, poza gitem.
+- `.flow/plans/YYYY-MM-DD-<change>.md` — the plan of one change as of planning
+  time: decisions, tasks and a `## Rulings` section with rulings made during
+  the work. Read it when looking for why a change was made. It may describe a
+  state that no longer exists.
+- `.flow/specs/`, `design/`, `probes/`, `reviews/` — older design notes, probes
+  and reviews: evidence for decisions.
+- `.flow/run/` — the author's local tool state, outside git.
 
-Nie edytuj tych plików. Własnych planów w `.flow/` tworzyć nie musisz.
+Do not edit these files or create plans of your own there.
 ```

@@ -13,7 +13,7 @@ domains or won't fit in one sitting. It is built in a worktree
 `~/.claude/hooks/flow-state` (`show` prints it; the file is
 `<main-checkout>/.flow/run/state.json`); the skill holds its stages and
 gates. You write the task code yourself; subagents only read: parallel work,
-verbose output, review. "kontynuuj" with a run open = resume from `flow-state`.
+verbose output, review. "continue" with a run open = resume from `flow-state`.
 
 Both modes:
 - Process skills (`development-workflow`, `systematic-debugging`,
@@ -156,9 +156,9 @@ For replies to me; subagent report formats come from the dispatcher or
   destructive operation → confirm first; third "still broken" → stop, name the
   assumption that may be wrong, ask one diagnostic question; real ambiguity →
   one short question.
-- Before sending, delete hedging adverbs with no real uncertainty ("perhaps",
-  „chyba") and figurative phrases (write the literal action). Test: the first
-  and last line alone say what happened and what I do next.
+- Before sending, delete hedging adverbs with no real uncertainty ("perhaps")
+  and figurative phrases (write the literal action). Test: the first and last
+  line alone say what happened and what I do next.
 
 # Compact instructions
 

@@ -42,7 +42,7 @@ def main():
         "additionalContext": (
             f"Context is at {round(tokens / 1000)}k tokens, above {THRESHOLD // 1000}k. "
             "Stop before the next task: ask the user to run `/clear`, then "
-            "\"kontynuuj\" — the run resumes from the ledger at the next task."
+            "\"continue\" — the run resumes from the ledger at the next task."
         ),
     }}))
 

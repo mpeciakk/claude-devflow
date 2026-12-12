@@ -22,7 +22,7 @@ not a run (✋ = you decide):
 | 4 | Review — spec and `decisions.md` first, then the whole branch: tests, real verification, spec | `requesting-code-review` | — |
 | 5 | Finish — suite unless the review's run still holds, merge | `finishing-a-development-branch` | ✋ merge + push / PR / keep / discard |
 
-Run state lives in `flow-state`, so "kontynuuj" in a fresh session resumes at
+Run state lives in `flow-state`, so "continue" in a fresh session resumes at
 the first task not done. `.flow/` commits `plans/`, `specs/`, `design/`,
 `probes/` and `reviews/`; `run/` (run state, review packages) is ignored.
 
@@ -106,6 +106,8 @@ second opinion and skip it, saying so, when it is missing.
    }
    ```
 
+   Set `"advisorModel"` (for example `"opus"`) as well: `CLAUDE.md` says when
+   to call the advisor, and without the setting the session has no advisor.
 3. Run `~/.claude/hooks/flow-guard-test`; it ends with `N passed, 0 failed`.
 
 Rules that belong to you and not to the workflow (your machines, where notes
@@ -114,10 +116,9 @@ next to `CLAUDE.md`.
 
 ## Language
 
-The workflow is written in English, with a Polish user in mind: new specs, the
-project `CLAUDE.md` block and `decisions.md` entries are in Polish unless the
-project's own artifacts are English, and "kontynuuj" resumes an open run.
-`writing-prose` covers Polish and English.
+Specs, `decisions.md` and the project `CLAUDE.md` block follow the language of
+the project's existing docs; a new project gets the language you write in.
+`writing-prose` covers English and Polish.
 
 ## Hooks
 
