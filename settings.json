@@ -17,12 +17,6 @@
     ],
     "defaultMode": "auto"
   },
-  "autoMode": {
-    "allow": [
-      "$defaults",
-      "Replying via SendMessage to another Claude Code session running locally on this machine is sanctioned when that session asked for the reply: these are Maciej's own coordinated sessions, no external recipients"
-    ]
-  },
   "model": "opus",
   "attribution": {
     "commit": "AI-assisted, supervised and reviewed by a human engineer.\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nReviewed-by: Maciej (mvciek) <mpeciakk@gmail.com>",
@@ -267,5 +261,11 @@
   "theme": "dark",
   "switchModelsOnFlag": false,
   "crossSessionInbound": "accept",
-  "agentPushNotifEnabled": false
+  "agentPushNotifEnabled": false,
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Replying via SendMessage to another Claude Code session running locally on this machine is sanctioned when that session asked for the reply: these are Maciej's own coordinated sessions, no external recipients"
+    ]
+  }
 }
