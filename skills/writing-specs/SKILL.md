@@ -43,14 +43,14 @@ they diverge, the agent's constraints decide.
   paragraph; point it at the test or command that checks it.
 - **Stable numbers.** Sections (§5.2) and decisions (D14) are cited by plans
   and commits; never renumber.
-- **Cite code by path and symbol, never by line.** `src/harmonia/store.py`
+- **Cite code by path and symbol, never by line.** `src/app/store.py`
   (`pool_upsert`), not `store.py:104-106`.
 
 ## The skeleton
 
 Polish unless the project's own artifacts are English. Numbered `## N.`
 headings. The middle (sections 3–5) is project-shaped: read a sibling spec
-(`~/work/*/spec.md`, `~/projects/*/spec.md`) for how this house names them.
+from the user's other projects, if there is one, for how they name them.
 
 ```markdown
 # <Projekt>
@@ -94,7 +94,7 @@ a D entry.
 # Decyzje — <Projekt>
 
 ## D7 — SQLite zamiast Postgresa (2026-11-21) · przyjęta
-Kontekst: jeden użytkownik, sync pc↔laptop, bez serwera.
+Kontekst: jeden użytkownik, bez serwera.
 Decyzja: stan w jednym pliku SQLite.
 Dlaczego: zero utrzymania; transakcje.
 Odrzucone: Postgres (koszt utrzymania), pliki JSON (brak transakcji).
@@ -142,7 +142,7 @@ A legacy project may need more open points than the table suggests; say why.
 ## Splitting a spec past 40 KB
 
 Any spec file over 40 KB by `wc -c`: the agent reads it in full on every
-task (harmonia's 302 KB spec made spec-sync tasks 3–5× the cost of a code task).
+task (a 302 KB spec made spec-sync tasks 3–5× the cost of a code task).
 
 - `spec.md` becomes the index: §1, §2, and one line per `docs/<temat>.md`
   with what it holds and its section numbers.

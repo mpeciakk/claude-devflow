@@ -1,6 +1,6 @@
 # Claude Code — workflow & skills
 
-A personal, trimmed adaptation of [obra/superpowers](https://github.com/obra/superpowers):
+A trimmed adaptation of [obra/superpowers](https://github.com/obra/superpowers):
 inline work by default, a planned run for changes that need one, always-on
 discipline (candor, verification).
 
@@ -25,7 +25,6 @@ not a run (✋ = you decide):
 Run state lives in `flow-state`, so "kontynuuj" in a fresh session resumes at
 the first task not done. `.flow/` commits `plans/`, `specs/`, `design/`,
 `probes/` and `reviews/`; `run/` (run state, review packages) is ignored.
-In nixfiles itself `.flow/` is gitignored (public repo), so plans stay local.
 
 **Always-on discipline:** `systematic-debugging`,
 `requesting-code-review` §3 (acting on findings). `CLAUDE.md` → "Code" and
@@ -35,29 +34,19 @@ shape (from [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)).
 
 **Outside the flow:** `writing-specs` establishes a project's living spec
 (`spec.md` = current state, `decisions.md` beside it = why) and migrates
-old specs that still hold a decision table;
-`knowledge-transfer` (kept private, outside this repo) packages handovers,
-reviewed by the `kt-cold-reader`
-agent.
+old specs that still hold a decision table.
 
 ## Model & effort
 
 Roles carry their model alias in `agents/`: branch-reviewer `opus` · high,
-plan-red-team `opus` · high, kt-cold-reader `sonnet` · medium. The
-session runs on the model you start it with and implements the tasks itself.
-
-Why it looks like this (in the private archive `mpeciakk/dotfiles`, where this
-config lived until 2026-11): `.flow/specs/2026-10-10-lean-workflow-design.md`
-(rollback tag `workflow-v1`), then `.flow/plans/2026-10-31-lean-workflow-v2.md`
-(rollback tag `workflow-v2-pre`), then `.flow/plans/2026-10-31-skills-cleanup.md`
-(rollback tag `skills-cleanup-pre`).
+plan-red-team `opus` · high. The session runs on the model you start it
+with and implements the tasks itself.
 
 ## Code navigation
 
 Grep and Read by range. The codebase-memory graph and the Haiku `explorer` agent
 were removed on 2026-10-25: two weeks of transcripts showed no graph query and two
-explorer calls (`.flow/specs/2026-10-25-lean-workflow-measurement/report.md` in the
-archive).
+explorer calls.
 
 ## How this differs from obra/superpowers
 
@@ -69,13 +58,63 @@ archive).
 - **Grep-based caller check in the branch review**, **candor ruleset**,
   **red-team pre-mortem**.
 
-## Cross-session messages
+## Install
 
-`crossSessionInbound: "accept"` in `settings.json` lets a session in auto or
-default mode message a session started with `--dangerously-skip-permissions`
-without your approval, so hostile text the first one reads can make the
-second act with no prompt; without the key, Claude Code holds such a message
-(`mode-mismatch`) for you to approve.
+Requires `python3` and `git`. The [Codex plugin](https://github.com/openai/codex-plugin-cc)
+is optional: `requesting-code-review` and `systematic-debugging` call it for a
+second opinion and skip it, saying so, when it is missing.
+
+1. Clone the repository anywhere and link its parts into `~/.claude`:
+   `CLAUDE.md`, each file in `agents/` and `hooks/`, and each directory in
+   `skills/` (as `~/.claude/skills/<name>`).
+2. Merge this into `~/.claude/settings.json`:
+
+   ```json
+   {
+     "permissions": {
+       "allow": [
+         "Bash(~/.claude/hooks/flow-state:*)",
+         "Bash(~/.claude/skills/requesting-code-review/scripts/review-package:*)"
+       ]
+     },
+     "worktree": { "baseRef": "head" },
+     "statusLine": { "type": "command", "command": "~/.claude/hooks/statusline", "padding": 0 },
+     "hooks": {
+       "PreToolUse": [
+         { "matcher": "Edit|Write|MultiEdit|NotebookEdit|EnterWorktree|Agent|ScheduleWakeup",
+           "hooks": [{ "type": "command", "command": "~/.claude/hooks/flow-guard", "timeout": 10 }] },
+         { "matcher": "Bash",
+           "hooks": [
+             { "type": "command", "command": "~/.claude/hooks/flow-guard", "if": "Bash(*worktree add*)", "timeout": 10 },
+             { "type": "command", "command": "~/.claude/hooks/flow-guard", "if": "Bash(*.flow/run*)", "timeout": 10 }
+           ] }
+       ],
+       "PostToolUse": [
+         { "matcher": "Bash",
+           "hooks": [{ "type": "command", "command": "~/.claude/hooks/context-check", "if": "Bash(*flow-state task *)", "timeout": 10 }] }
+       ],
+       "SessionStart": [
+         { "matcher": "*", "hooks": [{ "type": "command", "command": "~/.claude/hooks/flow-context", "timeout": 10 }] }
+       ],
+       "SubagentStart": [
+         { "matcher": "*", "hooks": [{ "type": "command", "command": "~/.claude/hooks/flow-context", "timeout": 10 }] }
+       ]
+     }
+   }
+   ```
+
+3. Run `~/.claude/hooks/flow-guard-test`; it ends with `N passed, 0 failed`.
+
+Rules that belong to you and not to the workflow (your machines, where notes
+go) go in `~/.claude/rules/*.md`, which Claude Code loads in every project
+next to `CLAUDE.md`.
+
+## Language
+
+The workflow is written in English, with a Polish user in mind: new specs, the
+project `CLAUDE.md` block and `decisions.md` entries are in Polish unless the
+project's own artifacts are English, and "kontynuuj" resumes an open run.
+`writing-prose` covers Polish and English.
 
 ## Hooks
 
@@ -98,9 +137,18 @@ second act with no prompt; without the key, Claude Code holds such a message
 
 It does not block the main thread writing code. A denial is a
 `permissionDecision: deny` printed with exit code 0; an error inside the hook
-lets the call through. Tests: `hooks/flow-guard-test`.
+lets the call through. Tests: `hooks/flow-guard-test`; its wiring checks read
+`~/.claude/settings.json`.
 
 ## Testing
 
 Discipline skills are pressure-tested per `skills/writing-skills/SKILL.md`
 "Testing a discipline skill" (baseline vs treatment, manual read). The flow is smoke-tested end-to-end mechanically before use.
+
+## License
+
+MIT, see `LICENSE`. The workflow is adapted from
+[obra/superpowers](https://github.com/obra/superpowers) (MIT, Copyright (c) 2025
+Jesse Vincent); `skills/prompt-master` is vendored from
+[nidhinjs/prompt-master](https://github.com/nidhinjs/prompt-master) under its own
+MIT license in `skills/prompt-master/LICENSE`.

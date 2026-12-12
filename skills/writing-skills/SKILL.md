@@ -160,6 +160,5 @@ no-guidance control, 5+ samples per variant.
 - [ ] Guidance form matches the failure (table above).
 - [ ] Every relative link resolves; no `@` links.
 - [ ] Discipline skill: the baseline vs treatment record exists.
-- [ ] New skill: `git add config/claude/skills/<name>` and rebuild — hjem
-      links each skill dir from the flake source;
-      `ls ~/.claude/skills/<name>/SKILL.md` resolves.
+- [ ] New skill: linked into `~/.claude/skills/` the way the others are
+      (README, "Install"); `ls ~/.claude/skills/<name>/SKILL.md` resolves.

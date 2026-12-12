@@ -5,7 +5,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 GUARD=$HERE/flow-guard
 STATE=$HERE/flow-state
 CONTEXT=$HERE/flow-context
-SETTINGS=$(cd "$HERE/.." && pwd)/settings.json
+SETTINGS=$HOME/.claude/settings.json
 ROOT=$(mktemp -d "${TMPDIR:-/tmp}/flow-hooks-test.XXXXXX") || { echo "cannot create fixture dir" >&2; exit 1; }
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 pass=0; fail=0
