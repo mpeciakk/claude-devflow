@@ -60,7 +60,10 @@ explorer calls.
 
 ## Install
 
-Requires `python3` and `git`. The [Codex plugin](https://github.com/openai/codex-plugin-cc)
+Requires `python3`, `git`, bash 4.4+ and GNU grep (`review-package --worktree`
+uses `mapfile -d` and `grep -z`, so stock macOS bash will not do), and the
+[context7](https://github.com/upstash/context7) plugin, which `CLAUDE.md` sends
+library and API questions to. The [Codex plugin](https://github.com/openai/codex-plugin-cc)
 is optional: `requesting-code-review` and `systematic-debugging` call it for a
 second opinion and skip it, saying so, when it is missing.
 
