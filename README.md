@@ -23,8 +23,8 @@ not a run (✋ = you decide):
 | 5 | Finish — suite unless the review's run still holds, merge | `finishing-a-development-branch` | ✋ merge + push / PR / keep / discard |
 
 Run state lives in `flow-state`, so "continue" in a fresh session resumes at
-the first task not done. `.flow/` commits `plans/`, `specs/`, `design/`,
-`probes/` and `reviews/`; `run/` (run state, review packages) is ignored.
+the first task not done. `.flow/` commits `plans/`, `specs/`, `probes/`
+and `reviews/`; `run/` (run state, review packages) is ignored.
 
 **Always-on discipline:** `systematic-debugging`,
 `requesting-code-review` §3 (acting on findings). `CLAUDE.md` → "Code" and
@@ -44,9 +44,7 @@ with and implements the tasks itself.
 
 ## Code navigation
 
-Grep and Read by range. The codebase-memory graph and the Haiku `explorer` agent
-were removed on 2026-10-25: two weeks of transcripts showed no graph query and two
-explorer calls.
+Grep and Read by range; the setup ships no code index or search agent.
 
 ## How this differs from obra/superpowers
 
@@ -60,17 +58,41 @@ explorer calls.
 
 ## Install
 
-Requires `python3`, `git`, bash 4.4+ and GNU grep (`review-package --worktree`
-uses `mapfile -d` and `grep -z`, so stock macOS bash will not do), and the
-[context7](https://github.com/upstash/context7) plugin, which `CLAUDE.md` sends
-library and API questions to. The [Codex plugin](https://github.com/openai/codex-plugin-cc)
-is optional: `requesting-code-review` and `systematic-debugging` call it for a
-second opinion and skip it, saying so, when it is missing.
+Runs on Linux, and on macOS with Homebrew's bash and coreutils; on Windows only
+under WSL (`flow-state` uses `fcntl`). Requires:
 
-1. Clone the repository anywhere and link its parts into `~/.claude`:
-   `CLAUDE.md`, each file in `agents/` and `hooks/`, and each directory in
-   `skills/` (as `~/.claude/skills/<name>`).
-2. Merge this into `~/.claude/settings.json`:
+- `python3`, `git`, bash 4.4+, GNU grep and GNU coreutils
+  (`review-package --worktree` uses `mapfile -d` and `grep -z`, the hook tests
+  `date +%s%N`);
+- the config in `~/.claude`: skills and settings call `~/.claude/hooks/...` by
+  that path, so a `CLAUDE_CONFIG_DIR` elsewhere breaks them;
+- the [context7](https://github.com/upstash/context7) plugin, which `CLAUDE.md`
+  sends library and API questions to:
+  `/plugin marketplace add upstash/context7`, then
+  `/plugin install context7@context7-marketplace`.
+
+The [Codex plugin](https://github.com/openai/codex-plugin-cc) is optional:
+`requesting-code-review` and `systematic-debugging` call it for a second
+opinion and skip it, saying so, when it is missing. Install it with
+`/plugin marketplace add openai/codex-plugin-cc` and
+`/plugin install codex@openai-codex`; `/codex:setup` checks the Codex CLI and
+its login.
+
+1. Clone the repository and link its parts into `~/.claude`. If you already
+   have a `~/.claude/CLAUDE.md`, move it to `~/.claude/rules/` first, where it
+   keeps loading next to this one.
+
+   ```sh
+   git clone https://github.com/mpeciakk/claude-devflow.git ~/claude-devflow
+   cd ~/claude-devflow
+   mkdir -p ~/.claude/agents ~/.claude/hooks ~/.claude/skills
+   ln -s "$PWD/CLAUDE.md" ~/.claude/CLAUDE.md
+   for f in agents/* hooks/*; do ln -s "$PWD/$f" ~/.claude/"$f"; done
+   for d in skills/*; do ln -s "$PWD/$d" ~/.claude/skills/; done
+   ```
+
+2. Merge this into `~/.claude/settings.json`. `statusLine` is optional: keep
+   your own if you have one.
 
    ```json
    {
@@ -106,8 +128,9 @@ second opinion and skip it, saying so, when it is missing.
    }
    ```
 
-   Set `"advisorModel"` (for example `"opus"`) as well: `CLAUDE.md` says when
-   to call the advisor, and without the setting the session has no advisor.
+   Set `"advisorModel"` to a model at least as strong as the one you work
+   with (`/advisor` shows the choices): `CLAUDE.md` says when to call the
+   advisor, and without the setting the session has none.
 3. Run `~/.claude/hooks/flow-guard-test`; it ends with `N passed, 0 failed`.
 
 Rules that belong to you and not to the workflow (your machines, where notes
@@ -120,14 +143,24 @@ Specs, `decisions.md` and the project `CLAUDE.md` block follow the language of
 the project's existing docs; a new project gets the language you write in.
 `writing-prose` covers English and Polish.
 
+## Behaviour to know about
+
+- **A 1M-token context window is assumed.** `context-check` asks for `/clear`
+  between tasks above 300k tokens, and the status line colours context at 150k
+  and 300k. With a 200k window auto-compaction comes first, so the `/clear`
+  prompt never fires; lower `THRESHOLD` in `hooks/context-check`.
+- **A run pushes its branch.** After the first finished task `executing-plans`
+  runs `git push -u origin <branch>` when the repo has a remote, so the work
+  exists outside the machine; it never pushes to main without asking.
+
 ## Hooks
 
 `flow-guard` (PreToolUse; for Bash only when the command contains
 `worktree add` or `.flow/run`) denies:
 
 - In every session: a `ScheduleWakeup` under 1200 s whose `reason` or
-  `prompt` reads as waiting for a subagent (a reviewer or fixer role, or
-  "agent" next to a word like "done" or "finish"). The subagent's completion
+  `prompt` reads as waiting for a subagent (`branch-reviewer`,
+  `plan-red-team`, "subagent", or "agent" next to a word like "done" or "finish"). The subagent's completion
   notification wakes the session on its own; `stop: true` and 1200 s or more
   pass.
 - While the repo has an open run (`flow-state` records a worktree and the
@@ -146,8 +179,10 @@ lets the call through. Tests: `hooks/flow-guard-test`; its wiring checks read
 
 ## Testing
 
-Discipline skills are pressure-tested per `skills/writing-skills/SKILL.md`
-"Testing a discipline skill" (baseline vs treatment, manual read). The flow is smoke-tested end-to-end mechanically before use.
+`hooks/flow-guard-test` covers the hooks, `flow-state`, the status line,
+`review-package` and the settings wiring. `skills/writing-skills/SKILL.md`
+describes how to pressure-test a discipline skill; the author's test records
+are not part of this repository.
 
 ## License
 

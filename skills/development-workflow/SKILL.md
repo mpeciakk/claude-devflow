@@ -42,7 +42,7 @@ every worktree.
 
 ## `.flow/`
 
-Committed: `plans/`, `specs/`, `design/`, `probes/`, `reviews/`. Ignored:
+Committed: `plans/`, `specs/`, `probes/`, `reviews/`. Ignored:
 `run/` — the run state and review packages, in the main checkout only.
 
 ## Models

@@ -11,8 +11,8 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 WORKSPACE_TOOLS = {"EnterWorktree", "Agent", "Bash"}
 STOOD_DOWN = {"inline", "finish"}
-DISPATCHED_ROLES = ("branch-reviewer", "fixer", "red-team", "redteam",
-                    "subagent", "docs-researcher", "branch review", "task review")
+DISPATCHED_ROLES = ("branch-reviewer", "branch reviewer", "plan-red-team", "red-team",
+                    "redteam", "subagent")
 COMPLETION_WORDS = ("finish", "done", "complete", "report", "verdict", "result",
                     "returned", "came back", "skończy", "zakończy", "gotow")
 AGENT_WORD = re.compile(r"(?<![\w-])agents?(?![\w-])", re.IGNORECASE)
@@ -161,7 +161,7 @@ def worktree_add_dir(command):
 
 def polls_for_agent(text):
     low = text.lower()
-    if any(role in low for role in DISPATCHED_ROLES) or re.search(r"\btask\s*\d+\s+review", low):
+    if any(role in low for role in DISPATCHED_ROLES):
         return True
     return bool(AGENT_WORD.search(low)) and any(w in low for w in COMPLETION_WORDS)
 

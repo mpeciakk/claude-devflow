@@ -91,7 +91,7 @@ is gone.
 
 **2. Push and open a PR.** `git push -u origin <feature-branch>`, then open the
 PR. Keep the worktree and the run open for review feedback; tell the user
-`flow-state clear` ends the run.
+`~/.claude/hooks/flow-state clear` ends the run.
 
 **3. Keep as-is.** Report the branch and worktree path. Change nothing. Then
 `~/.claude/hooks/flow-state clear`: the branch and worktree stay, the run is
