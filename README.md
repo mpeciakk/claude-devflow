@@ -147,8 +147,8 @@ Discipline skills are pressure-tested per `skills/writing-skills/SKILL.md`
 
 ## License
 
-MIT, see `LICENSE`. The workflow is adapted from
-[obra/superpowers](https://github.com/obra/superpowers) (MIT, Copyright (c) 2025
-Jesse Vincent); `skills/prompt-master` is vendored from
+MIT, see `LICENSE`, which also carries the notices of the MIT-licensed
+projects adapted here: obra/superpowers, ponytail and i-have-adhd.
+`skills/prompt-master` is vendored from
 [nidhinjs/prompt-master](https://github.com/nidhinjs/prompt-master) under its own
 MIT license in `skills/prompt-master/LICENSE`.
