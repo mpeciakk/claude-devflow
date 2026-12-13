@@ -31,7 +31,8 @@ files included. Size it: `git diff --shortstat BASE` (working tree) or
 turn. The prompt carries:
 
 - what was built and the requirements (plan path, or a few lines for inline
-  work);
+  work), and the stated use: the plan's `Use:` line, else the user's words,
+  the spec or the README; none of them says: ask;
 - the living spec path, its `decisions.md` path and the D numbers the
   change adds, changes or must honour;
 - BASE and HEAD (or `--worktree`);
@@ -42,16 +43,23 @@ In the same turn, start Codex's adversarial review of the same change as a
 background Bash command (`run_in_background: true`):
 
 ```bash
-node "$(ls -d ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs | sort -V | tail -1)" adversarial-review --base <BASE>
+focus=$(cat <<'EOF'
+Stated use: <use>. Report only failures this use reaches, and any security,
+data-loss, trust-boundary or accessibility issue.
+EOF
+)
+node "$(ls -d ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs | sort -V | tail -1)" adversarial-review --base <BASE> "$focus"
 ```
 
-That covers committed work (BASE...HEAD). With `--worktree`, Codex gets every
-uncommitted and untracked file in the repo, so run it only when `git status
---porcelain` lists nothing outside this change, as `adversarial-review --scope
-working-tree "The change starts at <BASE>: review git diff <BASE> plus the
-untracked files."`; otherwise skip Codex and say why. Codex missing, not
-logged in or failed: say so in one line and go on with `branch-reviewer`
-alone.
+The use goes in through the quoted heredoc, never into the command line
+itself: a backtick or `$(` in it would run. That covers committed work
+(BASE...HEAD). With `--worktree`, Codex gets every uncommitted and untracked
+file in the repo, so run it only when `git status --porcelain` lists nothing
+outside this change, with `--scope working-tree "$focus"` in place of `--base
+<BASE>` and the focus opening with "The change starts at <BASE>: review git
+diff <BASE> plus the untracked files."; otherwise skip Codex and say why.
+Codex missing, not logged in or failed: say so in one line and go on with
+`branch-reviewer` alone.
 
 ## 3. Act on it
 
@@ -71,9 +79,15 @@ Findings are claims to verify, not orders, whoever sent them.
   breaks existing behaviour, adds an unused feature, is wrong for this stack,
   or conflicts with a decision the user made. An architectural or scope
   change goes to the user, with both sides.
+- **Decide each before fixing.** Fix it when the case is reachable at the
+  stated use, or touches security, data loss, a trust boundary or
+  accessibility; otherwise decline it in one line, and a declined Critical
+  goes to the user with the reviewer's case. Weigh what the fix adds (state,
+  a cache, a guard, a config key, tests) against that harm. Findings that share one cause get one
+  decision. A finding about a mechanism an earlier fix added: remove that
+  mechanism first, if the requirement holds without it.
 - **Order of work:** unclear items, then blockers (breakage, security), then
-  simple fixes, then complex ones. Work the whole list, then run the suite
-  once and commit.
+  simple fixes, then complex ones. Run the suite once and commit.
 - **Reply** to a correct finding with "Fixed — <what, where>" or just the
   fix; to your own wrong pushback with "Checked X — it does Y. Fixing." On
   GitHub, reply to an inline comment in its thread
@@ -90,14 +104,14 @@ a round marked done with findings still open is lost on `/clear`:
 still open after round 3 go to the user, with the reviewer's case and what
 you tried — no fourth round.
 
-- **Critical or Important:** fix them yourself and commit. After a fix to a
-  Critical finding, the next round re-reviews only the fix range (`<pre-fix HEAD>..HEAD`, or the same
-  BASE with `--worktree` while inline work is uncommitted): a
-  `branch-reviewer` whose requirements are the findings list, not the plan.
+- **Critical or Important you keep:** fix them yourself and commit. After a
+  fix to a Critical finding, the next round re-reviews only the fix range
+  (`<pre-fix HEAD>..HEAD`, or the same BASE with `--worktree` while inline
+  work is uncommitted): a
+  `branch-reviewer` whose requirements are the findings list, not the plan,
+  plus the stated use and the original verification scenario.
 - **Minor you keep:** fix them with the rest; no re-review.
 - **Minor you drop:** say which and why in one line.
-- **Declined to judge:** rule on each line — in scope (treat it as a finding)
-  or not (one line why).
 - **A finding that contradicts the plan:** as a plan conflict in
   executing-plans — a reversible in-scope ruling is yours,
   logged under `## Rulings` in the plan's branch copy; scope, a spec decision or anything irreversible

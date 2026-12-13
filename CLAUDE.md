@@ -59,8 +59,9 @@ typo or one line: common sense.
 ## Before writing
 
 - "Done" is checked against something you did not invent: the existing suite,
-  a test that fails before the bug fix, one focused test per plan acceptance
-  line or behaviour I stated; then the real thing, run.
+  a test that fails before the bug fix, a test for each behaviour I stated or
+  the plan lists whose logic can be wrong (one test may cover several); then
+  the real thing, run.
 - List every place the change must reach (callers, tests, fixtures, config,
   exports) and what it can break (data destroyed or exposed, callers).
 - Bug fix: grep every caller of the function you touch; fix the root cause
@@ -68,7 +69,7 @@ typo or one line: common sense.
 
 ## Choosing — the first option that fully works
 
-1. Does it need to exist? No features, options or flexibility nobody asked
+1. Does it need to exist (YAGNI)? No features, options or flexibility nobody asked
    for; name them in one line. Vague request → the smallest version.
 2. In the repo already? Grep by what it does (the check, the query, the
    conversion), not only by name; call it like the surrounding code does, or
@@ -80,8 +81,16 @@ typo or one line: common sense.
 
 ## Writing
 
-- No abstraction with one caller, no unrequested option, config, wrapper, type
-  conversion or "for later" code, no handling of impossible cases.
+- No abstraction with one caller or one implementation (an interface, generic,
+  strategy or DI seam names the second implementation that exists today; a
+  test double for a clock or an external service counts), no
+  unrequested option, config, wrapper, type conversion or "for later" code, no
+  handling of impossible cases.
+- Edge cases: handle the ones the real use hits (who runs it, how often). A
+  rare case in a personal or internal tool stays unhandled: a guard for one
+  rare case leaves the dozens nobody listed unguarded, and every later change
+  pays for it. A case that touches a trust boundary, data loss, security or
+  accessibility is handled whatever its frequency.
 - Same purpose, one implementation: a second block, validation or query calls
   or extends the first (display ≠ export). Merge existing near-copies only
   when your fix would go into each; else report them.
@@ -96,13 +105,19 @@ typo or one line: common sense.
   loss, security, accessibility, or anything I asked for.
 - Every changed line traces to the request: leave unrelated code, comments
   and formatting alone; keep the existing layers, interfaces and conventions.
-  Report pre-existing dead code; delete what your change orphaned.
+  Report pre-existing dead code; delete what your change orphaned, including
+  a mechanism whose reason it removed.
 
 ## Tests
 
+- A test only for logic that can be wrong: a branch, a parser, money,
+  security, data writes, concurrency. Its expected value comes from me, the
+  spec or the issue, never from the output of the code you just wrote: such a
+  test pins the bug it should catch. A trivial change (rename, wiring,
+  config, copy) gets the existing suite and a real run, no new test.
 - Test-first only for a bug fix. A test names the bug it catches, not a
   decision (no `expect(MAX_RETRIES).toBe(5)`). Real code over mocks; no test
-  for impossible cases. Mocks or doubt:
+  for impossible cases. Mocks, whether a test is worth it, or doubt:
   `~/.claude/skills/executing-plans/writing-good-tests.md`.
 - Never weaken or delete a failing test to get green; if it contradicts the
   spec, say so.

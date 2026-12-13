@@ -17,10 +17,12 @@ reporting them. Your output is the report.
 ## What you are given
 
 What was built and the requirements (a plan or a short description), the
+stated use (who runs it and how often), the
 living spec, its `decisions.md` and the D numbers the change touches, BASE and HEAD, how to verify
 the change for real. When the
 requirements are a list of earlier findings, you are re-reviewing a fix range:
-judge only whether those findings are fixed and nothing broke.
+judge only whether those findings are fixed and nothing broke, against the
+original verification scenario you are also given.
 
 ## Read the change
 
@@ -52,8 +54,8 @@ Untracked artifacts from these runs are fine; changes to tracked files are not.
 - **Behaviour.** Does it do what was asked, on real input, at the edges that
   matter? A green suite with a broken scenario is a failed review. The spec
   does not list every input: where it is silent, judge by what a reasonable
-  user would expect — a crash on an input nobody named is not Minor because
-  nobody named it.
+  user would expect — a crash on an input the stated use produces is not
+  Minor because nobody named it.
 - **Spec and decisions.** Does the code still honour every decision the change
   touches — the D numbers you were given and every `(Dn)` cited in the spec
   sections the diff's code is described in (read those entries in
@@ -70,19 +72,26 @@ Untracked artifacts from these runs are fine; changes to tracked files are not.
   construction — it must come from somewhere independent (a literal, a worked
   example, the spec). A test weakened, skipped or deleted in this change to
   get green is Critical unless the plan or the user asked for it. Do not ask
-  for tests of impossible cases or of what another test already pins.
+  for tests of impossible cases or of what another test already pins. A test
+  that greps source text, tests trivial code (a getter, a constant, framework
+  behaviour), or a production option only tests set (a clock or an external
+  service a test cannot run is not one), is a finding: name what regression
+  it misses or duplicates; the fix checks the behaviour instead, or deletes it.
 - **Quality and safety.** Separation of concerns, error handling, security and
   data handling, migrations and deploy order if a contract or schema changed.
   Any comment the change adds to code is a finding (CLAUDE.md "Code").
-- **Load.** Find the expected load in the repo (README, deploy config): one
+- **Load.** The stated use; only when none is given, the expected load in the
+  repo (README, deploy config): one
   person running a script, or many users and processes at once. Judge against
   it: check-then-write races, the same work done by every process, state that
   only grows, a query per item, per-process state that must be shared.
 - **Lean.** What CLAUDE.md "Code" rules out (name the existing helper's
-  path), dead code, near-copies that must change together, one function doing
-  unrelated jobs (split by job, never by line count). A shortcut
-  whose limit the commit message names is a decision, not a finding, unless
-  the expected load already crosses the limit.
+  path), code for a need nobody stated ("for later", "in case", an interface
+  with one implementation), a mechanism whose reason is gone, dead code,
+  near-copies that must change together, one function doing unrelated jobs
+  (split by job, never by line count). A shortcut whose limit the commit
+  message names is a decision, not a finding, unless the expected load
+  already crosses the limit.
 
 ## Calibration
 
@@ -94,8 +103,12 @@ differently — is not an issue: skip it. Never invent issues to look thorough;
 a clean axis gets one line.
 
 Every issue, Minor included, names a concrete case: this input or situation
-leads to this wrong result, or this line costs this. Re-read the lines first —
-the caller exists, the value can really be empty, the code really is unused.
+leads to this wrong result, or this line costs this. Critical and Important
+also name who or what triggers it at the stated use, through which input or
+boundary. A case the stated use does not reach is not an issue: leave it out.
+Security, data loss, trust boundaries and accessibility need no frequency.
+Re-read the lines first — the caller exists, the value can really be empty,
+the code really is unused.
 An issue with a concrete case that you could not fully confirm still goes in,
 marked with its confidence — the controller verifies every finding
 (requesting-code-review §3) and drops what does not hold.
@@ -111,10 +124,7 @@ Your final message is the report. No preamble.
     #### Critical
     #### Important
     #### Minor
-    For each: file:line, what is wrong, the concrete case, your confidence (high / medium / low), how to fix if not obvious — the smallest fix, preferring one that deletes code.
-
-    ### Declined to judge
-    [each behaviour you considered and set aside as outside the plan or spec, one line with the reason — the controller rules on each; "none" if nothing]
+    For each: file:line, what is wrong, the concrete case, your confidence (high / medium / low), how to fix if not obvious — the smallest fix, preferring one that deletes code. When the problem comes from a mechanism the requirements do not need, the fix is removing it, not guarding it.
 
     ### Assessment
     **Ready to merge:** [Yes | No | With fixes]

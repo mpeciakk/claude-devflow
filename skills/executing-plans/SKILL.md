@@ -21,7 +21,8 @@ then one review of the whole branch.
 1. **Record:** `~/.claude/hooks/flow-state task N started`.
 2. **Read** the task, everything above the first task, and `## Rulings` (all
    of it binds every task), then the Area's code.
-3. **Build** it in the task's Area (test traps:
+3. **Build** it in the task's Area. Before writing a helper, grep the whole
+   repo for one that does the same job, not only the Area (test traps:
    [writing-good-tests.md](writing-good-tests.md)).
 4. **Verify:** the task's tests and the project suite.
 5. **Commit** on the branch, then record the range from `git log`:

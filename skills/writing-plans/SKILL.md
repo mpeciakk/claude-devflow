@@ -17,7 +17,11 @@ Read the spec (CLAUDE.md "Specs") and the `decisions.md` entries of the
 `(Dn)` the change touches. A change that adds or changes a decision, on a spec
 whose files still hold a decision table (`grep -qE '^\| *D[0-9]+ *\|'`):
 migrate it first (writing-specs). Then the code: the callers of what the
-change touches (its blast radius), and recent commits.
+change touches (its blast radius), and recent commits. A change that replaces
+a data source, platform or dependency: list what the old design's
+mechanisms (caches, guards, validators, limits) were for; one whose reason
+is gone goes into the plan as a removal. Validation of input that is still
+untrusted keeps its reason.
 
 If the request spans several independent subsystems, say so first and plan
 the first one; each gets its own run.
@@ -46,10 +50,19 @@ to the user.
 
 ## Goal
 One sentence. Spec: <path to the living spec> (omit if the project has none).
+Use: who runs it and how often (one person, a few calls a day; N users at
+once). Every gate weighs an edge case and a mechanism against this line.
 
 ## Decisions
 - D<n> <decision> — <why>. Rejected: <alternative> (<why not>).
   (n continues after the last `## D` in the spec's decisions.md; none yet: D1.)
+  A decision that adds a mechanism (a cache, state, a limit, a config key, an
+  interface) lists the smallest alternative among the rejected ones, with the
+  case at the stated use it fails.
+
+A decision is user-visible behaviour, an external contract or format, or a
+real trade-off. A choice the implementation could change without anyone
+noticing is not one: it stays out of the plan.
 
 ## Constraints
 Project-wide requirements a task must not break, one line each, values
@@ -61,8 +74,9 @@ that shows the change works for real, not only that tests pass.
 
 ## Task 1: <domain of the change>
 **Outcome:** what exists and works when this task is done.
-**Acceptance:** the behaviours it must show, one line each, including the edge
-cases that matter. Each line gets one focused test.
+**Acceptance:** the behaviours it must show, one line each: the ones the
+stated use hits. A line whose logic can be wrong gets a test (one test may
+cover several lines); the Verification run checks the rest.
 **Area:** modules and files it owns.
 **Context:** spec sections to read, the pattern to follow (path + symbol),
 what earlier tasks produced that it builds on.
@@ -99,16 +113,21 @@ writing-specs as a separate job.
 ## 5. Self-check
 
 - Every requirement has a task; every acceptance line is one behaviour a
-  single test can fail on.
+  test or the Verification run can fail on.
 - No "handle errors appropriately", "add validation", "TBD": name the
   behaviour.
+- Every task, decision and mechanism traces to the request. One that serves
+  a need nobody stated ("for later", "in case", swappable with one
+  implementation) is cut. Security, data-loss, trust-boundary and
+  accessibility handling is never such a need.
 - Names and interfaces agree across tasks.
 - The Verification section is something someone can actually run.
 
 ## 6. Red-team (2+ tasks)
 
 Dispatch `plan-red-team` with `run_in_background: true`, passing the plan and
-spec paths only, then end the turn. Skip it for a single-task plan.
+spec paths and the user's request in their own words, then end the turn. Skip
+it for a single-task plan.
 
 On return: blocking or serious objections go to the user verbatim, with your
 take on each, and get resolved — by amending the plan or by the user accepting
