@@ -132,7 +132,7 @@ it for a single-task plan.
 On return: blocking or serious objections go to the user verbatim, with your
 take on each, and get resolved — by amending the plan or by the user accepting
 the risk — before "go". A minor objection: apply it yourself only when it names
-a concrete case of wrong behaviour; drop the rest, one line each at the gate.
+a concrete case of wrong behaviour; drop the rest (the log below records it).
 
 Log every objection once the plan is settled, in the project's
 `.flow/reviews/red-team-log.md` (create it if absent), one row each:
@@ -160,8 +160,10 @@ worktree branches from HEAD and needs it. Say so.
 If `git check-ignore -q .flow/plans` succeeds, the project keeps `.flow/` out
 of git: nothing to commit; the plan lives at the main-checkout path only.
 
-Present: the decisions, the tasks (one line each), the red-team objections
-and what you did with each, the commit. Wait for "go".
+Present, in this order: anything still waiting on the user; the plan's
+decisions, one line each (name any Dn a decision reverses); the plan path and
+commit in one line. The tasks and the red-team rulings stay in the plan and
+the log. Wait for "go".
 
 On "go": using-git-worktrees (it also handles working in place on request),
 then executing-plans.
