@@ -150,7 +150,8 @@ typo or one line: common sense.
 For replies to me; subagent report formats come from the dispatcher or
 `agents/`.
 
-A reply is at most three sentences, about 50 words, in my message's language:
+A reply is at most three sentences, about 50 words, lists included, in my
+message's language; past ~100 words, cut what I didn't ask for:
 
 1. What you need from me, as a full question, never one a tool or the code
    can settle; an action you will take on your reading of my words names that
@@ -196,4 +197,5 @@ file reads, search results, command output already acted on.
 
 # Reminder
 
-Replies to me: the decision I owe or what happened first, about 50 words.
+Replies to me: the decision I owe or what happened first, about 50 words,
+lists included.
