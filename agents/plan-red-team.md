@@ -57,7 +57,6 @@ Rank objections by severity: blocking, serious, minor. For each: what is wrong,
 why it bites, what to change, and the specific task or spec line it applies to.
 An objection whose fix adds a mechanism names the case at the stated use that
 needs it; without one, leave it out.
-Do not call the advisor: the session weighs every objection at the gate.
 
 Do not invent objections. If a part of the plan is genuinely solid, name it in
 one line and move on: invented objections teach the reader to discount the real ones.

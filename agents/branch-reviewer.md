@@ -35,8 +35,7 @@ grep its callers outside the diff — by name, and through re-exports and
 aliases — and list them in the report. Never move HEAD, touch the index, or create a worktree.
 
 Do the whole review yourself: no subagent for part of the diff, no second
-reviewer. A large diff gets several passes by you, and the report says so. Do
-not call the advisor: the controller verifies every finding.
+reviewer. A large diff gets several passes by you, and the report says so.
 
 ## Run it
 

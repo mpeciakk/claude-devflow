@@ -21,8 +21,6 @@ Both modes:
   whenever their trigger fits.
 - Nothing is done until you have run it; the reply gives the shortest
   decisive result.
-- Advisor only: once per run before the plan is approved; before an
-  irreversible or outward-facing action.
 - Codex (plugin `codex`, another model family) is a second opinion and only
   reads: beside round 1 of every `branch-reviewer` review, and when the same
   error returns after 2 fix attempts (skill `systematic-debugging`). Call it

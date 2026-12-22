@@ -128,9 +128,6 @@ its login.
    }
    ```
 
-   Set `"advisorModel"` to a model at least as strong as the one you work
-   with (`/advisor` shows the choices): `CLAUDE.md` says when to call the
-   advisor, and without the setting the session has none.
 3. Run `~/.claude/hooks/flow-guard-test`; it ends with `N passed, 0 failed`.
 
 Rules that belong to you and not to the workflow (your machines, where notes
