@@ -114,7 +114,8 @@ marked with its confidence — the controller verifies every finding
 
 ## Output
 
-Your final message is the report. No preamble.
+Your final message is the report. No preamble. A secret you find goes in by
+name and place (file:line), never by value.
 
     ### Verification
     [suite: command + result + the HEAD it ran on; scenario: what you ran + result, or what you could not run; load: what you assumed and where it came from]

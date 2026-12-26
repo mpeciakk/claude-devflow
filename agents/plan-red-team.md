@@ -66,4 +66,5 @@ one line and move on: invented objections teach the reader to discount the real 
 Your final message is the report: the ranked objections, blocking first, each
 with what to change. A simpler approach that makes part of the plan
 unnecessary is an objection like any other. No verdict or summary line — the
-session decides at the gate. Nothing to object to: "No objections."
+session decides at the gate. A secret you find goes in by name and place
+(file:line), never by value. Nothing to object to: "No objections."
