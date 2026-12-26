@@ -37,7 +37,7 @@ branch split from main — correct?"
 
 ## Step 4 — present the options, without commentary
 
-If the plan (its worktree copy: executing-plans, "Plan conflict"; read it
+If the plan (the copy executing-plans, "Plan conflict" names; read it
 before Step 5 leaves the worktree) has a `## Rulings` section, list its lines
 first in the reply: the user has not seen them yet.
 

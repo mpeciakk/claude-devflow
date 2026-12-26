@@ -23,8 +23,9 @@ not a run (✋ = you decide):
 | 5 | Finish — suite unless the review's run still holds, merge | `finishing-a-development-branch` | ✋ merge + push / PR / keep / discard |
 
 Run state lives in `flow-state`, so "continue" in a fresh session resumes at
-the first task not done. `.flow/` commits `plans/`, `specs/`, `probes/`
-and `reviews/`; `run/` (run state, review packages) is ignored.
+the first task not done. In a private repository `.flow/` commits `plans/`,
+`specs/`, `probes/` and `reviews/` and ignores `run/` (run state, review
+packages); in a public one, this one included, all of `.flow/` stays local.
 
 **Always-on discipline:** `systematic-debugging`,
 `requesting-code-review` §3 (acting on findings). `CLAUDE.md` → "Code" and

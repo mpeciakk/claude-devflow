@@ -11,7 +11,8 @@ The user approves it once, at the plan gate. No code before that "go".
 ## 1. Context first
 
 Open the run if nobody has: `~/.claude/hooks/flow-state init <slug>`, then
-`flow-state set stage=plan`.
+`flow-state set stage=plan`. In a public repo, keep `.flow/` out of git before
+writing to it (development-workflow, "`.flow/`").
 
 Read the spec (CLAUDE.md "Specs") and the `decisions.md` entries of the
 `(Dn)` the change touches. A change that adds or changes a decision, on a spec
@@ -28,7 +29,8 @@ the first one; each gets its own run.
 
 **A provided spec** ("implement @spec.md", an attached file) is the design.
 Do not re-author it: grill its gaps, fold the answers back into it, commit it
-into the repo (copy it under `.flow/` if it lives outside), then plan from it.
+into the repo (copy it under `.flow/` if it lives outside; where `.flow/` is
+ignored, the copy stays uncommitted), then plan from it.
 
 ## 2. Questions and decisions
 

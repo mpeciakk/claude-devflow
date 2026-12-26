@@ -42,8 +42,16 @@ every worktree.
 
 ## `.flow/`
 
-Committed: `plans/`, `specs/`, `probes/`, `reviews/`. Ignored:
-`run/` — the run state and review packages, in the main checkout only.
+Private repo: `plans/`, `specs/`, `probes/`, `reviews/` are committed;
+`run/` — the run state and review packages, in the main checkout only — is
+ignored.
+
+Public repo (`gh repo view --json visibility -q .visibility` prints
+`PUBLIC`): all of `.flow/` stays local. Before writing the first file there:
+
+```bash
+git check-ignore -q .flow/plans || echo '.flow/' >> "$(git rev-parse --git-common-dir)/info/exclude"
+```
 
 ## Models
 

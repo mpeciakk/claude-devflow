@@ -36,7 +36,7 @@ workspace.
 
 **First, check the plan (and any spec migration) is committed:** the worktree
 branches from local HEAD (`worktree.baseRef: "head"`), so uncommitted files
-are not in it.
+are not in it. A plan in an ignored `.flow/` stays in the main checkout.
 
 **Then make sure `.claude/worktrees` is ignored**, or `git add -A` stages it as
 an embedded repository. Run this in the main checkout, as is:

@@ -16,7 +16,8 @@ file exists, add the block as its own sections and leave the rest untouched.
   its `decisions.md`. A split spec: say `spec.md` is the index and the
   content is in `docs/<topic>.md`.
 - Drop the lines for `.flow/` directories the repository does not have; drop
-  the whole `.flow/` section if there is none.
+  the whole `.flow/` section if there is none or git ignores it (a public
+  repo).
 - The spec's language: translate the block when the spec is not in English.
 
 At most 30 lines: every session in the project pays for it.
