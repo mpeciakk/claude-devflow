@@ -74,8 +74,9 @@ time.
 
 ## Step 3 — setup and clean baseline
 
-Install what the project needs with its own package manager, then run the test
-suite and the build. Tests alone can pass on a tree that does not build: a
+Install what the project needs with its own package manager (Python with a
+`uv.lock`: `uv sync --frozen`, before anything else), then run the test suite
+and the build. Tests alone can pass on a tree that does not build: a
 config that resolves from the main checkout (a `tsconfig.json` `extends`) needs
 the main checkout's dependencies installed too.
 
