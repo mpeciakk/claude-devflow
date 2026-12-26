@@ -157,8 +157,11 @@ task (a 302 KB spec made spec-sync tasks 3–5× the cost of a code task).
 ## Migrating a spec with a decision table
 
 Start only on the user's "go": say which spec files and how many D rows move,
-and wait. Then migrate in one commit with nothing else in it; this covers D
-rows spread over topic files too:
+and wait. Without it, a new decision goes in as the next row of the existing
+table, in the table's format.
+
+On "go", migrate in one commit with nothing else in it; this covers D rows
+spread over topic files too:
 
 1. Every D row becomes entry Dn, reopenable or not: the **current value** it
    fixes goes into the state section it governs, with `(Dn)` cited there; the

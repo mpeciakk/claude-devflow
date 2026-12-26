@@ -57,7 +57,8 @@ once). Every gate weighs an edge case and a mechanism against this line.
 
 ## Decisions
 - D<n> <decision> — <why>. Rejected: <alternative> (<why not>).
-  (n continues after the last `## D` in the spec's decisions.md; none yet: D1.)
+  (n continues after the last `## D` in the spec's decisions.md, or the last
+  row of a decision table not migrated; none yet: D1.)
   A decision that adds a mechanism (a cache, state, a limit, a config key, an
   interface) lists the smallest alternative among the rejected ones, with the
   case at the stated use it fails.

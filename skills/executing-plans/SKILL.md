@@ -57,9 +57,10 @@ check, or the end of the plan.
 
 1. **Spec and decisions.** (`flow-state get spec`; none: skip.) In one
    commit on the branch:
-   - `decisions.md` beside the spec: one entry per plan decision, in its
-     final form — a ruling that changed it during the run changes the entry,
-     not a second one (format: writing-specs). Number from the
+   - `decisions.md` beside the spec (a decision table not migrated: its next
+     rows, in its format): one entry per plan decision, in its final form — a
+     ruling that changed it during the run changes the entry, not a second one
+     (format: writing-specs). Number from the
      last `## D` on the base branch (`git show <base-branch>:<path>`); a
      clash with work merged meanwhile → renumber and fix the citations. A
      reversed Dn gets its status line changed, not its text.
