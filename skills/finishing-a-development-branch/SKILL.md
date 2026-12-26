@@ -98,14 +98,26 @@ PR. Keep the worktree and the run open for review feedback; tell the user
 over.
 
 **4. Discard.** List exactly what disappears — branch, commits, worktree path,
-the branch on origin, if pushed — and require the user to type `discard`. Then
-clean up the workspace (Step 6) and, if it was pushed,
+the ignored files Step 6 asks about, the branch on origin, if pushed — and
+require the user to type `discard`. Then clean up the workspace (Step 6) and,
+if it was pushed,
 `git push origin --delete <feature-branch>`. The plan commit on <base-branch>
 (`git log --grep='^plan: '`), if any, stays as a record of the attempt.
 
 ## Step 6 — clean up the workspace
 
 Only for options 1 and 4.
+
+**Before either removal below**, list what it deletes without a warning:
+
+```bash
+git -C "$WORKTREE_PATH" status --porcelain --ignored   # ignored: the `!!` lines
+```
+
+Ignored files that cannot be rebuilt (`.env`, data, results, `.flow/` notes):
+show them and ask whether to move them to the main checkout or delete them,
+unless the user already typed `discard` with them on the list. Dependency
+directories and caches need no question.
 
 **Created by `EnterWorktree` (under `.claude/worktrees/`):** check where you are
 first — `git rev-parse --show-toplevel` against the recorded `worktree`.
