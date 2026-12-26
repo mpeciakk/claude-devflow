@@ -156,8 +156,9 @@ task (a 302 KB spec made spec-sync tasks 3–5× the cost of a code task).
 
 ## Migrating a spec with a decision table
 
-Migrate it in one commit with nothing else in it; this covers D rows spread
-over topic files too:
+Start only on the user's "go": say which spec files and how many D rows move,
+and wait. Then migrate in one commit with nothing else in it; this covers D
+rows spread over topic files too:
 
 1. Every D row becomes entry Dn, reopenable or not: the **current value** it
    fixes goes into the state section it governs, with `(Dn)` cited there; the
@@ -179,9 +180,7 @@ over topic files too:
 5. Replace the project `CLAUDE.md` block with the one from
    `project-claude-md.md`.
 6. Check: every value from the old rows is findable in the new spec
-   (`grep` a sample of 10), and `wc -c` before/after.
-
-A migration is mechanical: no user gate — report the check.
+   (`grep` a sample of 10), and `wc -c` before/after. Report it.
 
 ## Finishing
 

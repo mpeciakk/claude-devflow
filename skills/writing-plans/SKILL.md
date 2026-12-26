@@ -17,7 +17,7 @@ writing to it (development-workflow, "`.flow/`").
 Read the spec (CLAUDE.md "Specs") and the `decisions.md` entries of the
 `(Dn)` the change touches. A change that adds or changes a decision, on a spec
 whose files still hold a decision table (`grep -qE '^\| *D[0-9]+ *\|'`):
-migrate it first (writing-specs). Then the code: the callers of what the
+migrate it first, on the user's "go" (writing-specs). Then the code: the callers of what the
 change touches (its blast radius), and recent commits. A change that replaces
 a data source, platform or dependency: list what the old design's
 mechanisms (caches, guards, validators, limits) were for; one whose reason

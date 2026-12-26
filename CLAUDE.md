@@ -45,10 +45,10 @@ Both modes:
   `decisions.md` beside it holds the why. Read it before asking me questions.
 - A change's decisions and the spec sections it made untrue land with its
   code. A spec sentence that contradicts the code gets fixed or deleted.
-- A spec still holding a decision table is migrated (`writing-specs`, own
-  commit, before noting BASE) before a change adds or changes a decision,
-  whatever the project CLAUDE.md says. No spec: a separate job
-  (`writing-specs`).
+- A spec still holding a decision table is migrated on my "go"
+  (`writing-specs`, own commit, before noting BASE) before a change adds or
+  changes a decision, whatever the project CLAUDE.md says. No spec: a separate
+  job (`writing-specs`).
 
 # Code
 

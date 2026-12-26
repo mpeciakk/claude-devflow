@@ -34,8 +34,8 @@ packages); in a public one, this one included, all of `.flow/` stays local.
 shape (from [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)).
 
 **Outside the flow:** `writing-specs` establishes a project's living spec
-(`spec.md` = current state, `decisions.md` beside it = why) and migrates
-old specs that still hold a decision table.
+(`spec.md` = current state, `decisions.md` beside it = why) and, on your "go",
+migrates old specs that still hold a decision table.
 
 ## Model & effort
 
